@@ -405,6 +405,12 @@ def connect():
     body = request.get_json(silent=True) or {}
     student_id = str(body.get("student_id") or "").strip()
     password = str(body.get("password") or "")
+    grade = str(body.get("grade") or "first")
+    school_type = str(body.get("school_type") or "government")
+    if grade not in ("first", "second"):
+        return jsonify({"success": False, "error": "اختر الصف الدراسي الصحيح."}), 400
+    if school_type not in ("government", "languages", "private", "technical", "bakaloria"):
+        return jsonify({"success": False, "error": "اختر نوع التعليم الصحيح."}), 400
     if not student_id or not password:
         return jsonify({"success": False, "error": "أدخل كود الطالب وكلمة المرور."}), 400
 
@@ -419,6 +425,10 @@ def connect():
     http._qureo_password = password
     try:
         account = fetch_account(http)
+        account["student_profile"] = {
+            "grade": grade,
+            "school_type": school_type
+        }
     except Exception as exc:
         http.close()
         message = str(exc) if isinstance(exc, ValueError) else "تعذر الاتصال بمنصة QUREO. حاول مرة أخرى."
