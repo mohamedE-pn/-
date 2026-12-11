@@ -59,7 +59,7 @@ function connect(){
 function renderTabs(m){$('tabs').innerHTML='';(m.tabs||[]).forEach(t=>{const b=document.createElement('button');b.className='tab'+(t.id===m.active?' active':'');b.textContent=t.title||t.url;b.onclick=()=>send({t:'switch',id:t.id});b.oncontextmenu=e=>{e.preventDefault();send({t:'close',id:t.id})};$('tabs').appendChild(b);if(t.id===m.active)$('url').value=t.url||''})}
 function navigate(){const u=$('url').value.trim();if(u)send({t:'go',url:u})}
 $('go').onclick=navigate;$('url').addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
-$('new').onclick=()=>send({t:'new'});$('back').onclick=()=>send({t:'back'});$('fwd').onclick=()=>send({t:'fwd'});$('reload').onclick=()=>send({t:'reload'});$('home').onclick=()=>send({t:'go',url:'https://sprix-portal.com/'});
+$('new').onclick=()=>send({t:'new'});$('back').onclick=()=>send({t:'back'});$('fwd').onclick=()=>send({t:'fwd'});$('reload').onclick=()=>send({t:'reload'});$('home').onclick=()=>send({t:'go',url:'https://sprixportal.jp/'});
 $('connect').onclick=connect;
 $('send').onclick=()=>{const s=$('type').value;if(s){send({t:'text',s});$('type').value='';$('type').blur()}};
 $('type').addEventListener('keydown',e=>{if(e.key==='Enter'){send({t:'text',s:$('type').value});send({t:'key',k:'Enter'});$('type').value=''}});
