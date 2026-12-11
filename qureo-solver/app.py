@@ -5,6 +5,7 @@ import threading
 from collections import OrderedDict
 
 import requests
+from curl_cffi import requests as browser_requests
 from flask import Flask, jsonify, request, make_response, send_from_directory
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -174,7 +175,7 @@ def safe_upstream_detail(response):
         base += " · " + details
     return base + " · " + (sample or "empty response")
 
-def fetch_account(session):
+def fetch_account(session, student_id, password):
     # Start with a real portal page visit so QUREO can establish any
     # preliminary cookies required by its login flow.
     try:
@@ -183,16 +184,17 @@ def fetch_account(session):
             headers={"Accept": "text/html,application/xhtml+xml,application/json"},
             timeout=HTTP_TIMEOUT
         )
-    except requests.RequestException:
+    except Exception:
         pass
 
     login = session.post(
         PORTAL + "/oauth2/password-login",
-        json={"student_id": session._qureo_student_id, "password": session._qureo_password},
+        json={"student_id": student_id, "password": password},
         headers={
             "Origin": PORTAL,
             "Referer": PORTAL + "/",
             "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "ar-EG,ar;q=0.9,en;q=0.8",
             "Content-Type": "application/json"
         },
         allow_redirects=False,
@@ -212,7 +214,7 @@ def fetch_account(session):
             headers={"Referer": PORTAL + "/"},
             timeout=HTTP_TIMEOUT
         )
-    except requests.RequestException:
+    except Exception:
         pass
 
     student_url = API + "/students/me"
@@ -242,7 +244,7 @@ def fetch_account(session):
                 allow_redirects=True,
                 timeout=HTTP_TIMEOUT
             )
-        except requests.RequestException:
+        except Exception:
             pass
         student = session.get(
             student_url,
@@ -414,17 +416,14 @@ def connect():
     if not student_id or not password:
         return jsonify({"success": False, "error": "أدخل كود الطالب وكلمة المرور."}), 400
 
-    http = requests.Session()
+    http = browser_requests.Session(impersonate="chrome")
     http.headers.update({
-        "User-Agent": "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36",
         "Accept": "application/json, text/plain, */*",
         "Content-Type": "application/json",
         "Referer": PORTAL + "/login"
     })
-    http._qureo_student_id = student_id
-    http._qureo_password = password
     try:
-        account = fetch_account(http)
+        account = fetch_account(http, student_id, password)
         account["student_profile"] = {
             "grade": grade,
             "school_type": school_type
@@ -433,9 +432,6 @@ def connect():
         http.close()
         message = str(exc) if isinstance(exc, ValueError) else "تعذر الاتصال بمنصة QUREO. حاول مرة أخرى."
         return jsonify({"success": False, "error": message}), 401
-    finally:
-        # لا نحتفظ بكلمة المرور بعد إتمام تسجيل الدخول.
-        http._qureo_password = ""
     token = secrets.token_urlsafe(32)
     with sessions_lock:
         sessions[token] = {"http": http, "account": account, "created_at": time.time()}
