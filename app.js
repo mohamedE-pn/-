@@ -7,6 +7,7 @@
   const frame = document.getElementById("page");
   const blocked = document.getElementById("blocked");
   const directLink = document.getElementById("directLink");
+  const directOpen = document.getElementById("directOpen");
   let historyStack = [];
   let historyIndex = -1;
   let loadTimer;
@@ -33,6 +34,7 @@
     blocked.hidden = true;
     address.value = url;
     directLink.href = url;
+    directOpen.href = url;
     if (addHistory) {
       historyStack = historyStack.slice(0, historyIndex + 1);
       historyStack.push(url);
