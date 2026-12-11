@@ -2,72 +2,83 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><title>Sprix Remote Browser</title>
+<meta name="theme-color" content="#101827"><title>Gemini Proxy Browser</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-header{padding:9px;display:flex;gap:7px;align-items:center;background:#111c2d;border-bottom:1px solid #26364b}
-button,input,textarea{font:inherit}button{border:0;border-radius:10px;background:#26364b;color:white;padding:9px 12px;min-height:40px}button.primary{background:#2563eb}button:disabled{opacity:.45}
-#url{flex:1;min-width:0;background:#07101e;border:1px solid #334155;border-radius:10px;color:white;padding:10px;direction:ltr}
-#tabs{display:flex;gap:6px;overflow:auto;padding:7px;background:#0e1929;min-height:48px}
-.tab{white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;background:#1e293b}.tab.active{background:#2563eb}
-#stage{flex:1;min-height:0;display:grid;place-items:center;background:#030712;position:relative;overflow:hidden}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#93a4bb;--accent:#8b7cff;--text:#eef3fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;height:100dvh;overflow:hidden}
+header{min-height:64px;display:flex;align-items:center;gap:9px;padding:9px 14px;background:#101a2b;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;white-space:nowrap;letter-spacing:.2px}.brand span{color:#a99fff}
+button,input,textarea{font:inherit}.iconbtn,.btn{border:1px solid var(--line);background:#18253a;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:40px}.iconbtn:hover,.btn:hover{border-color:var(--accent)}
+.address{display:flex;flex:1;gap:8px;min-width:0}.address input{width:100%;min-width:0;background:#0a1322;border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--text);outline:none;direction:ltr}.address input:focus{border-color:var(--accent)}.go{background:#7868ed;border:0;border-radius:10px;color:white;padding:0 18px;font-weight:700;cursor:pointer}
+main{height:calc(100dvh - 64px);display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0}
+.browser{position:relative;background:#fff;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}
 #screen{display:block;max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
-#hint{position:absolute;color:#aebbd0;text-align:center;padding:22px;line-height:1.8}
-#bottom{padding:8px;display:flex;gap:7px;background:#111c2d;border-top:1px solid #26364b}
-#type{flex:1;min-width:0;background:#07101e;border:1px solid #334155;border-radius:10px;padding:10px;color:white}
-#status{font-size:12px;color:#9fb0c7;padding:3px 10px;background:#0e1929}
-#login{position:fixed;inset:0;background:#07101e;display:grid;place-items:center;padding:22px;z-index:5}
-#loginbox{width:min(100%,390px);background:#142238;border:1px solid #334155;border-radius:18px;padding:22px}
-#loginbox input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#07101e;color:white;margin:10px 0}
-#loginbox button{width:100%}.muted{color:#aab8ca;font-size:13px;line-height:1.7}
+.welcome{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#202d4c,#0b1220 65%);text-align:center;padding:24px}.welcome.hidden{display:none}.welcome h1{font-size:clamp(28px,5vw,48px);margin:0 0 10px}.welcome p{color:#aab8ce;max-width:560px}.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+#hint{position:absolute;bottom:10px;left:10px;color:#cbd5e1;background:#0b1220cc;border-radius:8px;padding:5px 9px;font-size:12px;pointer-events:none}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.aihead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.aihead strong{font-size:16px}.status{font-size:12px;color:#7fe0b2}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}.tools button{font-size:12px;padding:7px 9px;min-height:34px}
+.messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.msg{max-width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-start;background:#27234d;border-color:#5145a0}.msg.ai{background:#15243a}.msg small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.composer{padding:12px;border-top:1px solid var(--line)}textarea{width:100%;height:76px;resize:vertical;background:#0a1322;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);font:inherit;outline:none}.composerrow{display:flex;gap:8px;margin-top:8px}.composerrow .primary{background:#7868ed;border:0;font-weight:700;flex:1}
+.hint{font-size:11px;color:var(--muted);padding:0 12px 10px}
+.overlay{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9}.overlay.show{display:grid}.modal{width:min(420px,92vw);background:#142137;border:1px solid var(--line);border-radius:16px;padding:20px}.modal input{width:100%;margin:12px 0;background:#091322;border:1px solid var(--line);border-radius:9px;padding:10px;color:white}.muted{color:var(--muted);font-size:13px}
+@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:minmax(42vh,1fr) minmax(230px,42vh);height:calc(100dvh - 60px)}.browser{grid-row:1}aside{grid-row:2;border-right:0;border-top:1px solid var(--line)}header{min-height:60px;gap:6px;padding:7px}.brand{display:none}.iconbtn{padding:7px 9px;min-width:36px}.go{padding:0 13px}.tools{padding:6px}.messages{padding:8px}.composer{padding:8px}textarea{height:55px}.hint{display:none}}
 </style></head>
 <body>
 <header>
-<button id="back" title="رجوع">‹</button><button id="fwd" title="للأمام">›</button><button id="reload" title="تحديث">↻</button>
-<input id="url" inputmode="url" placeholder="اكتب رابط الموقع">
-<button id="go" class="primary">فتح</button><button id="new">+</button>
+  <div class="brand">GEMINI <span>PROXY</span></div>
+  <button class="iconbtn" id="back" title="رجوع">←</button>
+  <button class="iconbtn" id="forward" title="للأمام">→</button>
+  <button class="iconbtn" id="reload" title="تحديث">↻</button>
+  <form class="address" id="navForm"><input id="address" autocomplete="off" spellcheck="false" inputmode="url" placeholder="اكتب رابط الموقع أو ابحث في جوجل…"><button class="go" type="submit">فتح</button></form>
+  <button class="iconbtn" id="newtab" title="تبويب جديد">＋</button>
+  <button class="iconbtn" id="settings" title="الإعدادات">⚙</button>
 </header>
-<div id="tabs"></div><div id="status">جاري الاتصال...</div>
-<main id="stage"><canvas id="screen"></canvas><div id="hint">جاري تشغيل المتصفح...</div></main>
-<footer id="bottom"><input id="type" placeholder="اضغط هنا للكتابة داخل الصفحة" autocomplete="off"><button id="send">إرسال</button><button id="home">الرئيسية</button></footer>
-<div id="login"><div id="loginbox"><h2>🌐 متصفح Sprix</h2><p class="muted">اتصل بجلسة المتصفح البعيدة. إذا كان الخادم محميًا، أدخل مفتاح الدخول.</p><input id="key" type="password" placeholder="مفتاح الدخول (إن وجد)"><button id="connect" class="primary">اتصال بالمتصفح</button><p id="loginmsg" class="muted"></p></div></div>
+<main>
+  <section class="browser">
+    <canvas id="screen"></canvas>
+    <div class="welcome" id="welcome"><div><h1>تصفح من خلال البروكسي<br><span style="color:#a99fff">مع مساعد Gemini</span></h1><p>اكتب رابط الموقع بالأعلى واضغط فتح لبدء التصفح.</p><div class="quick"><button class="btn" data-url="https://www.google.com">Google</button><button class="btn" data-url="https://www.wikipedia.org">Wikipedia</button><button class="btn" data-url="https://www.youtube.com">YouTube</button></div></div></div>
+    <div id="hint">جاري الاتصال بالمتصفح…</div>
+  </section>
+  <aside>
+    <div class="aihead"><strong>✦ Gemini Assistant</strong><span class="status" id="status">جاري الاتصال</span></div>
+    <div class="tools"><button class="btn" id="summarize">تلخيص الصفحة</button><button class="btn" id="translate">ترجمة</button><button class="btn" id="voice">🎙 تحدث</button></div>
+    <div class="messages" id="messages"><div class="msg ai"><small>GEMINI</small>أهلاً! افتح أي موقع واسألني عنه.</div></div>
+    <div class="composer"><textarea id="question" placeholder="اسأل عن الصفحة الحالية…"></textarea><div class="composerrow"><button class="btn" id="speakAnswer">🔊 قراءة</button><button class="btn primary" id="send">إرسال ↗</button></div></div>
+    <div class="hint">المساعد يقرأ محتوى الصفحة المفتوحة داخل المتصفح.</div>
+  </aside>
+</main>
+<div class="overlay" id="settingsModal"><div class="modal"><h3>إعدادات البروكسي</h3><p class="muted">مفتاح الدخول للخادم (اتركه فارغًا إذا لم يكن مطلوبًا).</p><input id="key" type="password" placeholder="مفتاح الدخول"><p id="healthText" class="muted">الاتصال بالمتصفح البعيد.</p><button class="btn" id="saveKey">حفظ والاتصال</button><button class="btn" id="closeSettings">إغلاق</button></div></div>
 <script>
-const $=id=>document.getElementById(id), canvas=$('screen'),ctx=canvas.getContext('2d');
-let ws=null,ready=false,lastPoint=null,typing='';
-const saved=localStorage.getItem('sprix_access_key')||'';
-$('key').value=saved;
+const $=id=>document.getElementById(id),canvas=$('screen'),ctx=canvas.getContext('2d');
+let ws=null,lastAnswer='',currentUrl='',history=[];
+const saved=localStorage.getItem('sprix_access_key')||'';$('key').value=saved;
 function status(s){$('status').textContent=s}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function connect(){
- const key=$('key').value.trim();localStorage.setItem('sprix_access_key',key);
- const proto=location.protocol==='https:'?'wss:':'ws:';
- ws=new WebSocket(proto+'//'+location.host+'/ws?k='+encodeURIComponent(key));ws.binaryType='blob';
- ws.onopen=()=>{status('متصل بالخادم، جاري تجهيز المتصفح...');$('login').style.display='none'};
- ws.onclose=()=>{ready=false;status('انقطع الاتصال — أعد الاتصال');$('hint').style.display='block';$('hint').textContent='انقطع الاتصال بالمتصفح';};
- ws.onerror=()=>status('تعذر الاتصال بالخادم');
- ws.onmessage=async ev=>{
-  if(typeof ev.data==='string'){
-   let m;try{m=JSON.parse(ev.data)}catch{return}
-   if(m.t==='status'){ready=!!m.ready;status(ready?'المتصفح جاهز':'الخادم متصل، المتصفح يبدأ التشغيل...');if(m.error){$('hint').textContent='خطأ تشغيل المتصفح: '+m.error;$('hint').style.display='block'}else if(ready)$('hint').style.display='none'}
-   if(m.t==='tabs')renderTabs(m);
-   if(m.t==='error')status(m.message);
-   return;
-  }
-  try{const bmp=await createImageBitmap(ev.data);canvas.width=bmp.width;canvas.height=bmp.height;const stage=$('stage');const scale=Math.min(stage.clientWidth/bmp.width,stage.clientHeight/bmp.height);canvas.style.width=(bmp.width*scale)+'px';canvas.style.height=(bmp.height*scale)+'px';ctx.drawImage(bmp,0,0);bmp.close();$('hint').style.display='none'}catch{}
- };
+function normalize(raw){let v=raw.trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(/^[^\s]+\.[^\s]+$/.test(v))return'https://'+v;return'https://www.google.com/search?q='+encodeURIComponent(v)}
+function navigate(raw){const u=normalize(raw);if(!u)return;currentUrl=u;$('address').value=u;$('welcome').classList.add('hidden');send({t:'go',url:u})}
+function connect(){const key=$('key').value.trim();localStorage.setItem('sprix_access_key',key);const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws?k='+encodeURIComponent(key));ws.binaryType='blob';
+ws.onopen=()=>{status('متصل');$('hint').textContent='المتصفح متصل';$('settingsModal').classList.remove('show')};
+ws.onclose=()=>{status('غير متصل');$('hint').textContent='انقطع الاتصال — أعد المحاولة'};
+ws.onerror=()=>status('تعذر الاتصال');
+ws.onmessage=async ev=>{if(typeof ev.data==='string'){let m;try{m=JSON.parse(ev.data)}catch{return}
+if(m.t==='status'){status(m.ready?'جاهز':'جاري التشغيل');if(m.error)$('hint').textContent=m.error}
+if(m.t==='tabs'){const t=(m.tabs||[]).find(x=>x.id===m.active);if(t){currentUrl=t.url||'';$('address').value=currentUrl;$('welcome').classList.add('hidden')}}
+if(m.t==='error')status(m.message);return}
+try{const bmp=await createImageBitmap(ev.data);canvas.width=bmp.width;canvas.height=bmp.height;const box=$('screen').parentElement;const scale=Math.min(box.clientWidth/bmp.width,box.clientHeight/bmp.height);canvas.style.width=(bmp.width*scale)+'px';canvas.style.height=(bmp.height*scale)+'px';ctx.drawImage(bmp,0,0);bmp.close();$('welcome').classList.add('hidden');$('hint').style.display='none'}catch{}};
 }
-function renderTabs(m){$('tabs').innerHTML='';(m.tabs||[]).forEach(t=>{const b=document.createElement('button');b.className='tab'+(t.id===m.active?' active':'');b.textContent=t.title||t.url;b.onclick=()=>send({t:'switch',id:t.id});b.oncontextmenu=e=>{e.preventDefault();send({t:'close',id:t.id})};$('tabs').appendChild(b);if(t.id===m.active)$('url').value=t.url||''})}
-function navigate(){const u=$('url').value.trim();if(u)send({t:'go',url:u})}
-$('go').onclick=navigate;$('url').addEventListener('keydown',e=>{if(e.key==='Enter')navigate()});
-$('new').onclick=()=>send({t:'new'});$('back').onclick=()=>send({t:'back'});$('fwd').onclick=()=>send({t:'fwd'});$('reload').onclick=()=>send({t:'reload'});$('home').onclick=()=>send({t:'go',url:'https://sprixportal.jp/'});
-$('connect').onclick=connect;
-$('send').onclick=()=>{const s=$('type').value;if(s){send({t:'text',s});$('type').value='';$('type').blur()}};
-$('type').addEventListener('keydown',e=>{if(e.key==='Enter'){send({t:'text',s:$('type').value});send({t:'key',k:'Enter'});$('type').value=''}});
+function addMessage(role,text){const box=document.createElement('div');box.className='msg '+(role==='user'?'user':'ai');const label=document.createElement('small');label.textContent=role==='user'?'YOU':'GEMINI';const body=document.createElement('div');body.textContent=text;box.append(label,body);$('messages').appendChild(box);$('messages').scrollTop=$('messages').scrollHeight}
+async function ask(q){q=(q||$('question').value).trim();if(!q)return;$('question').value='';addMessage('user',q);status('Gemini يفكر…');$('send').disabled=true;try{const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','X-Key':localStorage.getItem('sprix_access_key')||''},body:JSON.stringify({q})});const d=await r.json();if(!r.ok||d.error)throw Error(d.error||'تعذر طلب المساعدة');lastAnswer=d.text||'لم تصل إجابة';addMessage('ai',lastAnswer);status('متصل')}catch(e){addMessage('ai','خطأ: '+e.message);status('خطأ')}finally{$('send').disabled=false}}
+$('navForm').addEventListener('submit',e=>{e.preventDefault();navigate($('address').value)});
+$('back').onclick=()=>send({t:'back'});$('forward').onclick=()=>send({t:'fwd'});$('reload').onclick=()=>send({t:'reload'});$('newtab').onclick=()=>send({t:'new',url:currentUrl||undefined});
+$('send').onclick=()=>ask();$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+$('summarize').onclick=()=>ask('لخص الصفحة المفتوحة في نقاط واضحة.');$('translate').onclick=()=>ask('ترجم محتوى الصفحة المفتوحة إلى العربية.');
+$('settings').onclick=()=>$('settingsModal').classList.add('show');$('closeSettings').onclick=()=>$('settingsModal').classList.remove('show');$('saveKey').onclick=()=>{ws?.close();connect()};
+$('speakAnswer').onclick=()=>{if(lastAnswer&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang='ar';speechSynthesis.speak(u)}};
+$('voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMessage('ai','الإملاء الصوتي غير مدعوم في هذا المتصفح.');return}const r=new SR();r.lang='ar-EG';r.onresult=e=>$('question').value=e.results[0][0].transcript;r.start()};
+document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>navigate(b.dataset.url));
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);lastPoint=point(e)});
-canvas.addEventListener('pointerup',e=>{e.preventDefault();if(lastPoint){const p=point(e);send({t:'click',x:p.x,y:p.y});lastPoint=null}});
-canvas.addEventListener('wheel',e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})},{passive:false});
-window.addEventListener('keydown',e=>{if(document.activeElement===$('url')||document.activeElement===$('type'))return;if(e.key==='Backspace'){send({t:'key',k:'Backspace'});e.preventDefault()}else if(e.key==='Enter')send({t:'key',k:'Enter'})});
-window.addEventListener('resize',()=>{if(canvas.width){const stage=$('stage');const scale=Math.min(stage.clientWidth/canvas.width,stage.clientHeight/canvas.height);canvas.style.width=(canvas.width*scale)+'px';canvas.style.height=(canvas.height*scale)+'px'}});
-if(saved)connect();
+let down=null;canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);down=point(e)});canvas.addEventListener('pointerup',e=>{e.preventDefault();if(down){const p=point(e);send({t:'click',x:p.x,y:p.y});down=null}});canvas.addEventListener('wheel',e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})},{passive:false});
+window.addEventListener('resize',()=>{if(canvas.width){const box=canvas.parentElement;const s=Math.min(box.clientWidth/canvas.width,box.clientHeight/canvas.height);canvas.style.width=canvas.width*s+'px';canvas.style.height=canvas.height*s+'px'}});
+connect();
 </script></body></html>
