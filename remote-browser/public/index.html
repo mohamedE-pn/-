@@ -1,46 +1,65 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<title>Sprix Proxy Browser</title>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المتصفح</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#93a4bb;--accent:#8172f2;--text:#eef3fb}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px system-ui,Arial}
-header{height:62px;display:flex;align-items:center;gap:7px;padding:8px 10px;background:#101a2b;border-bottom:1px solid var(--line);position:relative;z-index:5}
-.brand{font-weight:800;white-space:nowrap;margin-inline:5px}.brand span{color:#a99fff}
-button,input{font:inherit}.btn{height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#18253a;color:var(--text);cursor:pointer}
-.address{display:flex;gap:7px;flex:1;min-width:0}.address input{width:100%;min-width:0;height:40px;padding:0 12px;background:#081322;border:1px solid var(--line);border-radius:10px;color:white;direction:ltr;outline:none}.address input:focus{border-color:var(--accent)}
-.go{background:var(--accent);border:0;border-radius:10px;padding:0 18px;color:#fff;font-weight:700}
-#view{position:absolute;top:62px;left:0;right:0;bottom:0;background:#fff}
-#proxy-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:white}
-#welcome{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,#243252,#0b1220 68%);z-index:2}
-#welcome.hidden{display:none}h1{font-size:clamp(25px,5vw,42px);margin:0 0 10px}p{color:var(--muted);max-width:500px;line-height:1.8}
-.quick{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}.quick button{height:40px;border:1px solid var(--line);border-radius:10px;background:#18253a;color:white;padding:0 14px}
-#status{font-size:12px;color:#8ce0b2;white-space:nowrap}
-@media(max-width:620px){header{height:58px;padding:6px;gap:5px}.brand{display:none}.btn{min-width:34px;height:38px;padding:0 8px}.address input{height:38px;padding:0 8px}.go{padding:0 12px}#view{top:58px}}
-</style>
-<script src="/scram/scramjet.all.js"></script>
-<script src="/baremux/index.js"></script>
-<script src="/register-sw.js" defer></script>
-<script src="/search.js" defer></script>
-<script src="/index.js" defer></script>
-</head>
-<body>
-<header>
- <div class="brand">SPRIX <span>PROXY</span></div>
- <button class="btn" id="back" aria-label="رجوع">‹</button>
- <button class="btn" id="forward" aria-label="للأمام">›</button>
- <button class="btn" id="reload" aria-label="تحديث">↻</button>
- <form class="address" id="proxy-form">
-  <input id="address" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="اكتب رابط الموقع أو ابحث...">
-  <button class="go" type="submit">فتح</button>
- </form>
- <span id="status">يتم الاتصال...</span>
-</header>
-<div id="view">
- <div id="welcome"><div><h1>متصفح البروكسي</h1><p>تصفح المواقع داخل الصفحة مباشرة، بدون بث شاشة المتصفح البعيد.</p><div class="quick"><button data-url="https://sprixportal.jp/">Sprix Portal</button><button data-url="https://www.google.com/">Google</button><button data-url="https://www.wikipedia.org/">Wikipedia</button></div></div></div>
-</div>
-</body>
-</html>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1e1f24;color:#eee;display:flex;flex-direction:column;height:100vh}
+#tabs{display:flex;gap:4px;padding:6px 6px 0;overflow-x:auto;background:#15161a}
+.tab{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px 8px 0 0;background:#2a2c33;max-width:180px;cursor:pointer;white-space:nowrap;font-size:13px}
+.tab.on{background:#3a3d47}.tab span{overflow:hidden;text-overflow:ellipsis}
+button{background:#3a3d47;color:#eee;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
+#bar{display:flex;gap:6px;padding:6px;background:#3a3d47}
+#url{flex:1;direction:ltr;border:0;border-radius:6px;padding:7px;background:#1e1f24;color:#eee}
+#main{flex:1;display:flex;min-height:0}
+#view{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;background:#000;position:relative}
+#v{width:100%;max-height:100%;object-fit:contain;aspect-ratio:16/9;user-select:none;touch-action:none}
+#kb{position:absolute;opacity:0;width:1px;height:1px}
+#ai{width:320px;display:none;flex-direction:column;background:#23252b;padding:8px;gap:6px}
+#ai.show{display:flex}#out{flex:1;overflow:auto;white-space:pre-wrap;font-size:14px;background:#1e1f24;border-radius:6px;padding:8px}
+textarea{background:#1e1f24;color:#eee;border:0;border-radius:6px;padding:8px;resize:none}
+@media(max-width:700px){#ai.show{position:fixed;inset:auto 0 0 0;height:55vh;width:auto;z-index:5}}
+</style></head><body>
+<div id="tabs"></div>
+<div id="bar"><button id="bk">رجوع</button><button id="fw">تقدم</button><button id="rl">⟳</button>
+<input id="url" placeholder="اكتب رابط أو بحث"><button id="go">اذهب</button><button id="ab">✨ Gemini</button></div>
+<div id="main"><div id="view"><img id="v" draggable="false"><input id="kb" autocomplete="off" autocapitalize="off"></div>
+<div id="ai"><div id="out">اسألني عن الصفحة المفتوحة.</div><textarea id="q" rows="3" placeholder="اكتب سؤالك"></textarea><button id="ask">إرسال</button></div></div>
+<script>
+let K=localStorage.k;if(K===undefined){K=prompt('كلمة السر (ACCESS_KEY)')||'';localStorage.k=K}
+const ws=new WebSocket((location.protocol=='https:'?'wss':'ws')+'://'+location.host+'/ws?k='+encodeURIComponent(K));
+const $=id=>document.getElementById(id),v=$('v'),kb=$('kb'),send=o=>ws.readyState==1&&ws.send(JSON.stringify(o));
+let last='';
+ws.onmessage=e=>{
+  if(typeof e.data!='string'){const u=URL.createObjectURL(e.data);v.onload=()=>URL.revokeObjectURL(u);v.src=u;return}
+  const m=JSON.parse(e.data);if(m.t!='tabs')return;
+  $('tabs').innerHTML='';
+  m.tabs.forEach(t=>{
+    const d=document.createElement('div');d.className='tab'+(t.id==m.active?' on':'');
+    d.innerHTML='<span></span><b>✕</b>';d.firstChild.textContent=t.title;
+    d.onclick=ev=>send(ev.target.tagName=='B'?{t:'close',id:t.id}:{t:'switch',id:t.id});
+    $('tabs').appendChild(d);
+    if(t.id==m.active&&document.activeElement!=$('url'))$('url').value=t.url;
+  });
+  const n=document.createElement('button');n.textContent='+';n.onclick=()=>send({t:'new'});$('tabs').appendChild(n);
+};
+ws.onclose=()=>{if(!last){localStorage.removeItem('k')}document.title='انقطع الاتصال'};
+const pos=e=>{const r=v.getBoundingClientRect(),s=Math.min(r.width/1280,r.height/720),w=1280*s,h=720*s;return{x:(e.clientX-r.left-(r.width-w)/2)/s,y:(e.clientY-r.top-(r.height-h)/2)/s}};
+v.onclick=e=>{last=1;send({t:'click',...pos(e)});kb.focus()};
+v.onwheel=e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})};
+let ty=null;v.ontouchstart=e=>ty=e.touches[0].clientY;
+v.ontouchmove=e=>{e.preventDefault();const y=e.touches[0].clientY;send({t:'wheel',dy:(ty-y)*1.5});ty=y};
+const SP=['Enter','Backspace','Tab','Escape','Delete','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+kb.onkeydown=e=>{if(SP.includes(e.key)){e.preventDefault();send({t:'key',k:e.key})}};
+kb.oninput=e=>{
+  if(e.inputType=='deleteContentBackward')send({t:'key',k:'Backspace'});
+  else if(e.inputType=='insertLineBreak')send({t:'key',k:'Enter'});
+  else if(e.data)send({t:'text',s:e.data});
+  kb.value='';
+};
+$('go').onclick=()=>send({t:'go',url:$('url').value});
+$('url').onkeydown=e=>{if(e.key=='Enter'){send({t:'go',url:$('url').value});$('url').blur()}};
+$('bk').onclick=()=>send({t:'back'});$('fw').onclick=()=>send({t:'fwd'});$('rl').onclick=()=>send({t:'reload'});
+$('ab').onclick=()=>$('ai').classList.toggle('show');
+$('ask').onclick=async()=>{
+  const q=$('q').value.trim();if(!q)return;$('out').textContent='جاري التفكير...';
+  try{const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','x-key':K},body:JSON.stringify({q})});
+  const j=await r.json();$('out').textContent=j.text||j.error}catch{$('out').textContent='حصل خطأ'}
+};
+</script></body></html>
