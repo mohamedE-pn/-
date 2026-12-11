@@ -150,40 +150,76 @@ def get_course_data(session, available_course):
     }
 
 
+def safe_upstream_detail(response):
+    """Short, redacted diagnostic for upstream responses; never expose cookies or tokens."""
+    content_type = response.headers.get("Content-Type", "unknown").split(";")[0]
+    sample = (response.text or "").replace("\\r", " ").replace("\\n", " ").strip()[:180]
+    for marker in ("access_token", "refresh_token", "password", "authorization", "cookie"):
+        lower = sample.lower()
+        pos = lower.find(marker)
+        if pos >= 0:
+            sample = sample[:pos] + "[redacted]"
+    return "HTTP %s · %s · %s" % (response.status_code, content_type, sample or "empty response")
+
+
 def fetch_account(session):
     login = session.post(
         PORTAL + "/oauth2/password-login",
         json={"student_id": session._qureo_student_id, "password": session._qureo_password},
-        headers={"Referer": PORTAL + "/login"},
+        headers={"Referer": PORTAL + "/login", "Accept": "application/json, text/plain, */*"},
         allow_redirects=False,
         timeout=HTTP_TIMEOUT
     )
+    if login.status_code in (401, 403):
+        raise ValueError("بيانات الدخول مرفوضة من QUREO. تأكد من اسم المستخدم وكلمة المرور.")
     if login.status_code not in (200, 302, 303):
-        raise ValueError("تعذر تسجيل الدخول. راجع كود الطالب وكلمة المرور.")
+        raise ValueError("بوابة QUREO رفضت طلب تسجيل الدخول: " + safe_upstream_detail(login))
+
     user_response = session.get(
         PORTAL + "/oauth2/userinfo",
+        headers={"Accept": "application/json"},
         allow_redirects=False,
         timeout=HTTP_TIMEOUT
     )
     if user_response.status_code != 200:
-        raise ValueError("لم يتم تأكيد جلسة QUREO.")
+        raise ValueError("تعذر تأكيد جلسة QUREO: " + safe_upstream_detail(user_response))
+
     user = safe_json(user_response)
+    if isinstance(user, dict) and isinstance(user.get("data"), dict):
+        user = user["data"]
+    if isinstance(user, dict) and isinstance(user.get("user"), dict):
+        user = user["user"]
     if not isinstance(user, dict):
-        raise ValueError("رد بوابة QUREO غير متوقع.")
-    student = session.get(API + "/students/me", timeout=HTTP_TIMEOUT)
+        raise ValueError("رد بوابة QUREO ليس بيانات حساب JSON متوقعة: " + safe_upstream_detail(user_response))
+
+    student = session.get(
+        API + "/students/me",
+        headers={"Accept": "application/json"},
+        timeout=HTTP_TIMEOUT
+    )
     if student.status_code != 200:
-        raise ValueError("تم تسجيل الدخول لكن تعذر تحميل ملف الطالب.")
+        raise ValueError("تم قبول الدخول لكن تعذر تحميل ملف الطالب: " + safe_upstream_detail(student))
+    student_data = safe_json(student)
+    if not isinstance(student_data, dict):
+        raise ValueError("ملف الطالب رجع بتنسيق غير متوقع: " + safe_upstream_detail(student))
+
+    available_courses = user.get("available_courses")
+    if not isinstance(available_courses, list):
+        available_courses = student_data.get("available_courses", [])
     courses, errors = [], []
-    for available in user.get("available_courses", []) or []:
+    for available in available_courses or []:
+        if not isinstance(available, dict):
+            continue
         try:
             course = get_course_data(session, available)
             if course:
                 courses.append(course)
         except Exception:
             errors.append({"content_id": available.get("content_id"), "error": "تعذر تحميل بيانات هذا المسار"})
+    safe_user = {k: v for k, v in user.items() if k not in ("access_token", "refresh_token", "password", "authorization")}
     return {
-        "student": safe_json(student) or {},
-        "user": {k: v for k, v in user.items() if k not in ("access_token", "refresh_token", "password")},
+        "student": student_data,
+        "user": safe_user,
         "courses": courses,
         "course_errors": errors
     }
