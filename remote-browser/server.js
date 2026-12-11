@@ -15,6 +15,7 @@ const PORT = Number(process.env.PORT || 8080);
 logging.set_level(logging.DEBUG);
 Object.assign(wisp.options, {
   allow_udp_streams: false,
+  dns_method: "resolve",
   dns_servers: ["1.1.1.1", "1.0.0.1"],
 });
 
