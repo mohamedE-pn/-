@@ -13,9 +13,11 @@ async function startProxy(url){
  setStatus("تهيئة البروكسي...");
  try{
   await registerSW();
-  await navigator.serviceWorker.ready;
   const wispUrl=(location.protocol==="https:"?"wss":"ws")+"://"+location.host+"/wisp/";
-  await connection.setTransport("/libcurl/index.mjs",[{websocket:wispUrl}]);
+  if((await connection.getTransport())!=="/libcurl/index.mjs"){
+   await connection.setTransport("/libcurl/index.mjs",[{websocket:wispUrl}]);
+  }
+  await navigator.serviceWorker.ready;
   if(!frame){
    frame=scramjet.createFrame();
    frame.frame.id="proxy-frame";
