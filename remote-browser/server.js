@@ -12,7 +12,7 @@ const publicPath = join(__dirname, "public");
 const app = express();
 const PORT = Number(process.env.PORT || 8080);
 
-logging.set_level(logging.DEBUG);
+logging.set_level(logging.WARN);
 Object.assign(wisp.options, {
   allow_udp_streams: false,
   dns_method: "resolve",
@@ -26,10 +26,19 @@ app.use((req, res, next) => {
 });
 app.get("/health", (_req, res) => res.json({ ok: true, engine: "scramjet" }));
 app.get("/api/status", (_req, res) => res.json({ ok: true, engine: "scramjet", home: process.env.HOME_URL || "https://sprixportal.jp/" }));
-app.use("/scram", express.static(scramjetPath, { fallthrough: false, maxAge: "1h" }));
-app.use("/libcurl", express.static(libcurlPath, { fallthrough: false, maxAge: "1h" }));
-app.use("/baremux", express.static(baremuxPath, { fallthrough: false, maxAge: "1h" }));
-app.use(express.static(publicPath, { index: "index.html" }));
+const immutableAssets = { fallthrough: false, maxAge: "1d", immutable: true };
+app.use("/scram", express.static(scramjetPath, immutableAssets));
+app.use("/libcurl", express.static(libcurlPath, immutableAssets));
+app.use("/baremux", express.static(baremuxPath, immutableAssets));
+app.use(express.static(publicPath, {
+  index: "index.html",
+  maxAge: "5m",
+  setHeaders(res, path) {
+    if (path.endsWith("/sw.js") || path.endsWith("/register-sw.js") || path.endsWith("/index.html")) {
+      res.setHeader("Cache-Control", "no-cache");
+    }
+  }
+}));
 
 const server = createServer(app);
 server.on("upgrade", (req, socket, head) => {
