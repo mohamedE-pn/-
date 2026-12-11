@@ -1,66 +1,26 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المتصفح</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Sprix Browser</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1e1f24;color:#eee;display:flex;flex-direction:column;height:100vh}
-#tabs{display:flex;gap:4px;padding:6px 6px 0;overflow-x:auto;background:#15161a}
-.tab{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px 8px 0 0;background:#2a2c33;max-width:180px;cursor:pointer;white-space:nowrap;font-size:13px}
-.tab.on{background:#3a3d47}.tab span{overflow:hidden;text-overflow:ellipsis}
-button{background:#3a3d47;color:#eee;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
-#bar{display:flex;gap:6px;padding:6px;background:#3a3d47}
-#url{flex:1;direction:ltr;border:0;border-radius:6px;padding:7px;background:#1e1f24;color:#eee}
-#main{flex:1;display:flex;min-height:0}
-#view{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;background:#000;position:relative}
-#v{width:100%;max-height:100%;object-fit:contain;aspect-ratio:16/9;user-select:none;touch-action:none}
-#kb{position:absolute;opacity:0;width:1px;height:1px}
-#ai{width:320px;display:none;flex-direction:column;background:#23252b;padding:8px;gap:6px}
-#ai.show{display:flex}#out{flex:1;overflow:auto;white-space:pre-wrap;font-size:14px;background:#1e1f24;border-radius:6px;padding:8px}
-textarea{background:#1e1f24;color:#eee;border:0;border-radius:6px;padding:8px;resize:none}
-@media(max-width:700px){#ai.show{position:fixed;inset:auto 0 0 0;height:55vh;width:auto;z-index:5}}
-</style></head><body>
-<div id="tabs"></div>
-<div id="bar"><button id="bk">رجوع</button><button id="fw">تقدم</button><button id="rl">⟳</button>
-<input id="url" placeholder="اكتب رابط أو بحث"><button id="go">اذهب</button><button id="ab">✨ Gemini</button></div>
-<div id="main"><div id="view"><img id="v" draggable="false"><input id="kb" autocomplete="off" autocapitalize="off"></div>
-<div id="ai"><div id="out">اسألني عن الصفحة المفتوحة.</div><textarea id="q" rows="3" placeholder="اكتب سؤالك"></textarea><button id="ask">إرسال</button></div></div>
-<script>
-let K=localStorage.k;if(K===undefined){K=prompt('كلمة السر (ACCESS_KEY)')||'';localStorage.k=K}
-const BACKEND='https://remote-browser-app-production.up.railway.app';
-const ws=new WebSocket(BACKEND.replace(/^http/,'ws')+'/ws?k='+encodeURIComponent(K));
-const $=id=>document.getElementById(id),v=$('v'),kb=$('kb'),send=o=>ws.readyState==1&&ws.send(JSON.stringify(o));
-let last='';
-ws.onmessage=e=>{
-  if(typeof e.data!='string'){const u=URL.createObjectURL(e.data);v.onload=()=>URL.revokeObjectURL(u);v.src=u;return}
-  const m=JSON.parse(e.data);if(m.t!='tabs')return;
-  $('tabs').innerHTML='';
-  m.tabs.forEach(t=>{
-    const d=document.createElement('div');d.className='tab'+(t.id==m.active?' on':'');
-    d.innerHTML='<span></span><b>✕</b>';d.firstChild.textContent=t.title;
-    d.onclick=ev=>send(ev.target.tagName=='B'?{t:'close',id:t.id}:{t:'switch',id:t.id});
-    $('tabs').appendChild(d);
-    if(t.id==m.active&&document.activeElement!=$('url'))$('url').value=t.url;
-  });
-  const n=document.createElement('button');n.textContent='+';n.onclick=()=>send({t:'new'});$('tabs').appendChild(n);
-};
-ws.onclose=()=>{if(!last){localStorage.removeItem('k')}document.title='انقطع الاتصال'};
-const pos=e=>{const r=v.getBoundingClientRect(),s=Math.min(r.width/1280,r.height/720),w=1280*s,h=720*s;return{x:(e.clientX-r.left-(r.width-w)/2)/s,y:(e.clientY-r.top-(r.height-h)/2)/s}};
-v.onclick=e=>{last=1;send({t:'click',...pos(e)});kb.focus()};
-v.onwheel=e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})};
-let ty=null;v.ontouchstart=e=>ty=e.touches[0].clientY;
-v.ontouchmove=e=>{e.preventDefault();const y=e.touches[0].clientY;send({t:'wheel',dy:(ty-y)*1.5});ty=y};
-const SP=['Enter','Backspace','Tab','Escape','Delete','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
-kb.onkeydown=e=>{if(SP.includes(e.key)){e.preventDefault();send({t:'key',k:e.key})}};
-kb.oninput=e=>{
-  if(e.inputType=='deleteContentBackward')send({t:'key',k:'Backspace'});
-  else if(e.inputType=='insertLineBreak')send({t:'key',k:'Enter'});
-  else if(e.data)send({t:'text',s:e.data});
-  kb.value='';
-};
-$('go').onclick=()=>send({t:'go',url:$('url').value});
-$('url').onkeydown=e=>{if(e.key=='Enter'){send({t:'go',url:$('url').value});$('url').blur()}};
-$('bk').onclick=()=>send({t:'back'});$('fw').onclick=()=>send({t:'fwd'});$('rl').onclick=()=>send({t:'reload'});
-$('ab').onclick=()=>$('ai').classList.toggle('show');
-$('ask').onclick=async()=>{
-  const q=$('q').value.trim();if(!q)return;$('out').textContent='جاري التفكير...';
-  try{const r=await fetch(BACKEND+'/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','x-key':K},body:JSON.stringify({q})});
-  const j=await r.json();$('out').textContent=j.text||j.error}catch{$('out').textContent='حصل خطأ'}
-};
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#101827,#18263a);color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;padding:22px}
+.card{width:min(100%,440px);background:#ffffff0d;border:1px solid #ffffff20;border-radius:24px;padding:28px;box-shadow:0 24px 80px #0006;text-align:center}
+.logo{width:66px;height:66px;margin:0 auto 16px;border-radius:20px;background:#2563eb;display:grid;place-items:center;font-size:30px}
+h1{font-size:25px;margin:8px 0}p{color:#cbd5e1;line-height:1.8;margin:12px 0 22px}
+a.button{display:block;text-decoration:none;background:#2563eb;color:white;padding:15px;border-radius:13px;font-weight:700;font-size:17px}
+.note{font-size:13px;color:#94a3b8;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="logo">🌐</div>
+<h1>Sprix Browser</h1>
+<p>افتح Sprix مباشرة من متصفح هاتفك، بدون بث شاشة أو اتصال وسيط من Railway.</p>
+<a class="button" href="https://sprix-portal.com/" rel="noopener">فتح Sprix</a>
+<div class="note">تسجيل الدخول والجلسة تتم إدارتها بواسطة متصفح هاتفك.</div>
+</main>
+</body>
+</html>
