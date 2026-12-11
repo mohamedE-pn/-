@@ -12,7 +12,7 @@ const publicPath = join(__dirname, "public");
 const app = express();
 const PORT = Number(process.env.PORT || 8080);
 
-logging.set_level(logging.NONE);
+logging.set_level(logging.DEBUG);
 Object.assign(wisp.options, {
   allow_udp_streams: false,
   dns_servers: ["1.1.1.1", "1.0.0.1"],
@@ -32,7 +32,7 @@ app.use(express.static(publicPath, { index: "index.html" }));
 
 const server = createServer(app);
 server.on("upgrade", (req, socket, head) => {
-  if (req.url?.startsWith("/wisp/")) {
+  if (req.url?.endsWith("/wisp/")) {
     wisp.routeRequest(req, socket, head);
   } else {
     socket.destroy();
