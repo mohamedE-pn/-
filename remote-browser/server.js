@@ -35,7 +35,7 @@ function addTab(p){
   const id=nextId++;tabs.set(id,p);
   p.on('close',async()=>{
     tabs.delete(id);
-    if(!tabs.size){await ctx.newPage();return}
+    if(!tabs.size){try{if(ctx)await ctx.newPage()}catch{}return}
     if(active===id)await activate([...tabs.keys()].pop());else sendTabs();
   });
   p.on('framenavigated',f=>{if(f===p.mainFrame())sendTabs()});
