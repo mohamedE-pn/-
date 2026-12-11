@@ -13,11 +13,11 @@ const app = express();
 const PORT = Number(process.env.PORT || 8080);
 
 logging.set_level(logging.WARN);
+// Match the supported Scramjet-App Wisp configuration. UDP is unnecessary
+// for normal page loads and can cause transport incompatibilities.
 Object.assign(wisp.options, {
-  allow_udp_streams: true,
-  dns_method: "resolve",
-  dns_servers: ["1.1.1.1", "1.0.0.1"],
-  dns_result_order: "ipv4first",
+  allow_udp_streams: false,
+  dns_servers: ["1.1.1.3", "1.0.0.3"],
 });
 
 app.use((req, res, next) => {
@@ -35,8 +35,10 @@ app.use(express.static(publicPath, {
   index: "index.html",
   maxAge: "5m",
   setHeaders(res, path) {
-    if (path.endsWith("/sw.js") || path.endsWith("/register-sw.js") || path.endsWith("/index.html")) {
-      res.setHeader("Cache-Control", "no-cache");
+    if (["/sw.js", "/register-sw.js", "/index.html", "/index.js", "/search.js"].some(file => path.endsWith(file))) {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Expires", "0");
     }
   }
 }));
