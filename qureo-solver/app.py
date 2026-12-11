@@ -163,51 +163,117 @@ def safe_upstream_detail(response):
 
 
 def fetch_account(session):
+    # Start with a real portal page visit so QUREO can establish any
+    # preliminary cookies required by its login flow.
+    try:
+        session.get(
+            PORTAL + "/",
+            headers={"Accept": "text/html,application/xhtml+xml,application/json"},
+            timeout=HTTP_TIMEOUT
+        )
+    except requests.RequestException:
+        pass
+
     login = session.post(
         PORTAL + "/oauth2/password-login",
         json={"student_id": session._qureo_student_id, "password": session._qureo_password},
-        headers={"Referer": PORTAL + "/login", "Accept": "application/json, text/plain, */*"},
+        headers={
+            "Origin": PORTAL,
+            "Referer": PORTAL + "/",
+            "Accept": "application/json, text/plain, */*",
+            "Content-Type": "application/json"
+        },
         allow_redirects=False,
         timeout=HTTP_TIMEOUT
     )
     if login.status_code in (401, 403):
-        raise ValueError("بيانات الدخول مرفوضة من QUREO. تأكد من اسم المستخدم وكلمة المرور.")
-    if login.status_code not in (200, 302, 303):
+        raise ValueError("بيانات الدخول مرفوضة من QUREO. تأكد من كود الطالب وكلمة المرور.")
+    if login.status_code not in (200, 201, 202, 204, 302, 303):
         raise ValueError("بوابة QUREO رفضت طلب تسجيل الدخول: " + safe_upstream_detail(login))
 
+    # QUREO's learning host may need to be visited once before its study API
+    # session is initialized. The portal /userinfo route can return the SPA
+    # HTML shell, so it is not used as the authoritative login check.
+    try:
+        session.get(
+            "https://me-tp.qureo.education/?content_id=javascript_ar",
+            headers={"Referer": PORTAL + "/"},
+            timeout=HTTP_TIMEOUT
+        )
+    except requests.RequestException:
+        pass
+
+    student_url = API + "/students/me"
+    student = session.get(
+        student_url,
+        headers={"Accept": "application/json", "Referer": "https://me-tp.qureo.education/"},
+        timeout=HTTP_TIMEOUT
+    )
+    student_data = safe_json(student)
+    student_is_json = (
+        student.status_code == 200
+        and isinstance(student_data, dict)
+        and "json" in student.headers.get("Content-Type", "").lower()
+    )
+
+    if not student_is_json:
+        # Some QUREO sessions are established through the refresh hand-off
+        # from the learning host. Follow that flow once, then re-check /me.
+        try:
+            session.get(
+                "https://me-tp.qureo.education/oauth2/refresh",
+                params={
+                    "redirect_url": "/api/study/students/me",
+                    "fallback_url": "https://me-tp.qureo.education/login"
+                },
+                headers={"Referer": "https://me-tp.qureo.education/"},
+                allow_redirects=True,
+                timeout=HTTP_TIMEOUT
+            )
+        except requests.RequestException:
+            pass
+        student = session.get(
+            student_url,
+            headers={"Accept": "application/json", "Referer": "https://me-tp.qureo.education/"},
+            timeout=HTTP_TIMEOUT
+        )
+        student_data = safe_json(student)
+        student_is_json = (
+            student.status_code == 200
+            and isinstance(student_data, dict)
+            and "json" in student.headers.get("Content-Type", "").lower()
+        )
+
+    if not student_is_json:
+        raise ValueError(
+            "تم إرسال تسجيل الدخول لكن QUREO لم يؤكد جلسة الطالب عبر واجهة البيانات: "
+            + safe_upstream_detail(student)
+        )
+
+    # User profile is optional; on some portal versions this URL returns the
+    # frontend HTML shell even though the learning API session is valid.
     user_response = session.get(
         PORTAL + "/oauth2/userinfo",
         headers={"Accept": "application/json"},
         allow_redirects=False,
         timeout=HTTP_TIMEOUT
     )
-    if user_response.status_code != 200:
-        raise ValueError("تعذر تأكيد جلسة QUREO: " + safe_upstream_detail(user_response))
-
-    user = safe_json(user_response)
+    user = safe_json(user_response) if user_response.status_code == 200 else None
     if isinstance(user, dict) and isinstance(user.get("data"), dict):
         user = user["data"]
     if isinstance(user, dict) and isinstance(user.get("user"), dict):
         user = user["user"]
     if not isinstance(user, dict):
-        raise ValueError("رد بوابة QUREO ليس بيانات حساب JSON متوقعة: " + safe_upstream_detail(user_response))
-
-    student = session.get(
-        API + "/students/me",
-        headers={"Accept": "application/json"},
-        timeout=HTTP_TIMEOUT
-    )
-    if student.status_code != 200:
-        raise ValueError("تم قبول الدخول لكن تعذر تحميل ملف الطالب: " + safe_upstream_detail(student))
-    student_data = safe_json(student)
-    if not isinstance(student_data, dict):
-        raise ValueError("ملف الطالب رجع بتنسيق غير متوقع: " + safe_upstream_detail(student))
+        user = {}
 
     available_courses = user.get("available_courses")
     if not isinstance(available_courses, list):
         available_courses = student_data.get("available_courses", [])
+    if not isinstance(available_courses, list):
+        available_courses = []
+
     courses, errors = [], []
-    for available in available_courses or []:
+    for available in available_courses:
         if not isinstance(available, dict):
             continue
         try:
@@ -216,14 +282,17 @@ def fetch_account(session):
                 courses.append(course)
         except Exception:
             errors.append({"content_id": available.get("content_id"), "error": "تعذر تحميل بيانات هذا المسار"})
-    safe_user = {k: v for k, v in user.items() if k not in ("access_token", "refresh_token", "password", "authorization")}
+
+    safe_user = {
+        k: v for k, v in user.items()
+        if k not in ("access_token", "refresh_token", "password", "authorization")
+    }
     return {
         "student": student_data,
         "user": safe_user,
         "courses": courses,
         "course_errors": errors
     }
-
 
 def solve_chapter(session_item, chapter_id):
     session = session_item["http"]
