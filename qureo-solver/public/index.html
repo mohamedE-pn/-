@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d1d"><title>QUREO SOLVER</title>
+<style>
+:root{color-scheme:dark;--bg:#090812;--card:#151225;--line:#30294a;--muted:#a8a1ba;--purple:#8065f5;--green:#38c58b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#21163c,#090812 60%);color:#f7f4ff;font:15px/1.6 Arial,sans-serif;min-height:100vh;padding:22px 14px}
+main{max-width:900px;margin:28px auto}header{text-align:center;margin-bottom:24px}h1{font-size:30px;letter-spacing:1px;margin:0}.sub,.muted{color:var(--muted);font-size:13px}
+.card{background:rgba(21,18,37,.95);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 14px 40px #0003}
+label{display:block;margin:13px 0 7px;color:#d5cfee}input{width:100%;padding:13px;border:1px solid #3a3357;border-radius:10px;background:#0d0a18;color:white;font-size:16px}
+button{border:0;border-radius:10px;background:var(--purple);color:white;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.wide{width:100%;margin-top:18px}.solve{background:#278f69;padding:8px 12px;font-size:13px}.disconnect{background:#403653;padding:8px 12px;font-size:13px}
+#message{margin-top:13px;text-align:center;color:var(--muted);white-space:pre-wrap}.good{color:#64e0a8}.warn{color:#ffd17a}.bad{color:#ff8585}
+.hidden{display:none}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:#0e0b19;border:1px solid var(--line);padding:12px;border-radius:10px;text-align:center}.stat strong{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.chapter{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #30294a;padding:13px 0}.chapter:first-child{border-top:0}.chapter-title{font-weight:700}.chapter-meta{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:#2a2342;color:#d2c8ff}.footer{text-align:center;color:#777087;font-size:12px;margin:22px}
+@media(max-width:520px){main{margin:10px auto}.card{padding:15px}.chapter{align-items:flex-start}.stats{gap:5px}.stat strong{font-size:18px}}
+</style>
+</head>
+<body><main>
+<header><h1>QUREO SOLVER</h1><div class="sub">حل الفصول باستخدام بنك الإجابات المتاح — مع التحقق قبل الإرسال</div></header>
+<section class="card" id="loginCard">
+<form id="loginForm">
+<label for="studentId">كود الطالب</label><input id="studentId" autocomplete="username" required>
+<label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required>
+<button class="wide" id="loginBtn" type="submit">تسجيل الدخول وجلب الفصول</button>
+</form><div id="message" aria-live="polite">بيانات الدخول تُستخدم لتكوين جلسة مؤقتة ولا تُحفظ في قاعدة البيانات.</div>
+</section>
+<section id="account" class="hidden">
+<div class="card"><div class="row"><div><strong>حساب QUREO</strong><div class="sub" id="accountInfo"></div></div><button class="disconnect" id="disconnectBtn">تسجيل الخروج</button></div></div>
+<div id="courses"></div>
+</section>
+<div class="footer">QUREO SOLVER</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})},...options});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'حدث خطأ في الاتصال');return d;}
+function render(user){$('loginCard').classList.add('hidden');$('account').classList.remove('hidden');const u=user.user||{};const st=user.student||{};$('accountInfo').textContent=st.name||u.name||st.student_id||'تم تسجيل الدخول';const root=$('courses');const courses=user.courses||[];if(!courses.length){root.innerHTML='<div class="card">لم تصل بيانات الفصول من المنصة.</div>';return;}root.innerHTML=courses.map(course=>{const chapters=course.chapters||[];return '<section class="card"><h2>'+esc(course.name)+'</h2><div class="stats"><div class="stat"><strong>'+Number(course.total_chapters||0)+'</strong><span>كل الفصول</span></div><div class="stat"><strong>'+Number(course.completed_chapters||0)+'</strong><span>مكتمل</span></div><div class="stat"><strong>'+Number(course.incomplete_chapters||0)+'</strong><span>غير مكتمل</span></div></div>'+chapters.map(ch=>{const done=ch.status==='completed';const covered=Number(ch.bank_coverage||0)>=100;return '<div class="chapter"><div><div class="chapter-title">الفصل '+Number(ch.seq||0)+' — '+esc(ch.name||'بدون اسم')+'</div><div class="chapter-meta">الأسئلة: '+Number(ch.question_count||0)+' · تغطية البنك: '+Number(ch.bank_coverage||0)+'%</div></div><div class="row"><span class="'+(done?'good':covered?'good':'warn')+'">'+(done?'مكتمل':covered?'جاهز للحل':'إجابات غير مكتملة')+'</span>'+(!done&&covered?'<button class="solve" data-chapter="'+esc(ch.id)+'">حل الفصل</button>':'')+'</div></div>';}).join('')+'</section>';}).join('');}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;btn.textContent='جاري الاتصال...';$('message').textContent='جاري تسجيل الدخول إلى QUREO وجلب بيانات الفصول';try{const d=await api('/api/qureo/connect',{method:'POST',body:JSON.stringify({student_id:$('studentId').value.trim(),password:$('password').value})});$('password').value='';render(d.user);$('message').textContent='تم الاتصال بنجاح.';}catch(err){$('message').textContent=err.message;}finally{btn.disabled=false;btn.textContent='تسجيل الدخول وجلب الفصول';}});
+$('courses').addEventListener('click',async e=>{const btn=e.target.closest('[data-chapter]');if(!btn)return;if(!confirm('بدء حل هذا الفصل باستخدام الإجابات المطابقة فقط؟'))return;btn.disabled=true;btn.textContent='جاري الحل';try{const d=await api('/api/qureo/solve',{method:'POST',body:JSON.stringify({chapter_id:btn.dataset.chapter})});alert(d.message+'\nالأسئلة: '+d.submitted_questions+' / '+d.total_questions+'\nالصحيح: '+(d.correct_count??'لم يصل بعد'));btn.textContent='تم الإرسال';btn.disabled=true;}catch(err){alert(err.message);btn.disabled=false;btn.textContent='حل الفصل';}});
+$('disconnectBtn').onclick=async()=>{try{await api('/api/qureo/disconnect',{method:'POST',body:'{}'});}catch{}$('account').classList.add('hidden');$('loginCard').classList.remove('hidden');$('courses').innerHTML='';$('message').textContent='تم تسجيل الخروج.';};
+(async()=>{try{const d=await api('/api/qureo/me');if(d.success)render(d.user);}catch{}try{const h=await api('/api/health');$('message').textContent='بنك الإجابات: '+h.answer_bank_chapters+' فصل متاح.';}catch{}})();
+</script></body></html>
