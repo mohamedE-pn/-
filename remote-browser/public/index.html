@@ -23,7 +23,8 @@ textarea{background:#1e1f24;color:#eee;border:0;border-radius:6px;padding:8px;re
 <div id="ai"><div id="out">اسألني عن الصفحة المفتوحة.</div><textarea id="q" rows="3" placeholder="اكتب سؤالك"></textarea><button id="ask">إرسال</button></div></div>
 <script>
 let K=localStorage.k;if(K===undefined){K=prompt('كلمة السر (ACCESS_KEY)')||'';localStorage.k=K}
-const ws=new WebSocket((location.protocol=='https:'?'wss':'ws')+'://'+location.host+'/ws?k='+encodeURIComponent(K));
+const BACKEND='https://remote-browser-app-production.up.railway.app';
+const ws=new WebSocket(BACKEND.replace(/^http/,'ws')+'/ws?k='+encodeURIComponent(K));
 const $=id=>document.getElementById(id),v=$('v'),kb=$('kb'),send=o=>ws.readyState==1&&ws.send(JSON.stringify(o));
 let last='';
 ws.onmessage=e=>{
@@ -59,7 +60,7 @@ $('bk').onclick=()=>send({t:'back'});$('fw').onclick=()=>send({t:'fwd'});$('rl')
 $('ab').onclick=()=>$('ai').classList.toggle('show');
 $('ask').onclick=async()=>{
   const q=$('q').value.trim();if(!q)return;$('out').textContent='جاري التفكير...';
-  try{const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','x-key':K},body:JSON.stringify({q})});
+  try{const r=await fetch(BACKEND+'/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','x-key':K},body:JSON.stringify({q})});
   const j=await r.json();$('out').textContent=j.text||j.error}catch{$('out').textContent='حصل خطأ'}
 };
 </script></body></html>
