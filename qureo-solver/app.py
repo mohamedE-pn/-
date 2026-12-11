@@ -151,7 +151,7 @@ def get_course_data(session, available_course):
 
 
 def safe_upstream_detail(response):
-    """Short, redacted diagnostic for upstream responses; never expose cookies or tokens."""
+    """Return a short, redacted upstream diagnostic without cookies or tokens."""
     content_type = response.headers.get("Content-Type", "unknown").split(";")[0]
     sample = (response.text or "").replace("\\r", " ").replace("\\n", " ").strip()[:180]
     for marker in ("access_token", "refresh_token", "password", "authorization", "cookie"):
@@ -159,8 +159,20 @@ def safe_upstream_detail(response):
         pos = lower.find(marker)
         if pos >= 0:
             sample = sample[:pos] + "[redacted]"
-    return "HTTP %s · %s · %s" % (response.status_code, content_type, sample or "empty response")
+            break
 
+    # These response headers help distinguish an application-level 403 from
+    # a CDN/WAF edge denial. Never include Set-Cookie or request credentials.
+    edge = []
+    for key in ("Server", "Via", "X-Cache", "X-Amz-Cf-Pop", "CF-Ray"):
+        value = response.headers.get(key)
+        if value:
+            edge.append("%s=%s" % (key, value[:100]))
+    details = " · ".join(edge)
+    base = "HTTP %s · %s" % (response.status_code, content_type)
+    if details:
+        base += " · " + details
+    return base + " · " + (sample or "empty response")
 
 def fetch_account(session):
     # Start with a real portal page visit so QUREO can establish any
