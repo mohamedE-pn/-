@@ -17,7 +17,6 @@ Object.assign(wisp.options, {
   allow_udp_streams: false,
   dns_method: "resolve",
   dns_servers: ["1.1.1.1", "1.0.0.1"],
-  dns_result_order: "ipv4first",
 });
 
 app.use((req, res, next) => {
