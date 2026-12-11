@@ -1,84 +1,46 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><title>Gemini Proxy Browser</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Sprix Proxy Browser</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#93a4bb;--accent:#8b7cff;--text:#eef3fb}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;height:100dvh;overflow:hidden}
-header{min-height:64px;display:flex;align-items:center;gap:9px;padding:9px 14px;background:#101a2b;border-bottom:1px solid var(--line)}
-.brand{font-weight:800;white-space:nowrap;letter-spacing:.2px}.brand span{color:#a99fff}
-button,input,textarea{font:inherit}.iconbtn,.btn{border:1px solid var(--line);background:#18253a;color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;min-height:40px}.iconbtn:hover,.btn:hover{border-color:var(--accent)}
-.address{display:flex;flex:1;gap:8px;min-width:0}.address input{width:100%;min-width:0;background:#0a1322;border:1px solid var(--line);border-radius:11px;padding:11px 14px;color:var(--text);outline:none;direction:ltr}.address input:focus{border-color:var(--accent)}.go{background:#7868ed;border:0;border-radius:10px;color:white;padding:0 18px;font-weight:700;cursor:pointer}
-main{height:calc(100dvh - 64px);display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0}
-.browser{position:relative;background:#fff;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden}
-#screen{display:block;max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
-.welcome{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#202d4c,#0b1220 65%);text-align:center;padding:24px}.welcome.hidden{display:none}.welcome h1{font-size:clamp(28px,5vw,48px);margin:0 0 10px}.welcome p{color:#aab8ce;max-width:560px}.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-#hint{position:absolute;bottom:10px;left:10px;color:#cbd5e1;background:#0b1220cc;border-radius:8px;padding:5px 9px;font-size:12px;pointer-events:none}
-aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
-.aihead{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.aihead strong{font-size:16px}.status{font-size:12px;color:#7fe0b2}
-.tools{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}.tools button{font-size:12px;padding:7px 9px;min-height:34px}
-.messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}.msg{max-width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 12px;white-space:pre-wrap;overflow-wrap:anywhere}.msg.user{align-self:flex-start;background:#27234d;border-color:#5145a0}.msg.ai{background:#15243a}.msg small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-.composer{padding:12px;border-top:1px solid var(--line)}textarea{width:100%;height:76px;resize:vertical;background:#0a1322;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);font:inherit;outline:none}.composerrow{display:flex;gap:8px;margin-top:8px}.composerrow .primary{background:#7868ed;border:0;font-weight:700;flex:1}
-.hint{font-size:11px;color:var(--muted);padding:0 12px 10px}
-.overlay{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9}.overlay.show{display:grid}.modal{width:min(420px,92vw);background:#142137;border:1px solid var(--line);border-radius:16px;padding:20px}.modal input{width:100%;margin:12px 0;background:#091322;border:1px solid var(--line);border-radius:9px;padding:10px;color:white}.muted{color:var(--muted);font-size:13px}
-@media(max-width:850px){main{grid-template-columns:1fr;grid-template-rows:minmax(42vh,1fr) minmax(230px,42vh);height:calc(100dvh - 60px)}.browser{grid-row:1}aside{grid-row:2;border-right:0;border-top:1px solid var(--line)}header{min-height:60px;gap:6px;padding:7px}.brand{display:none}.iconbtn{padding:7px 9px;min-width:36px}.go{padding:0 13px}.tools{padding:6px}.messages{padding:8px}.composer{padding:8px}textarea{height:55px}.hint{display:none}}
-</style></head>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--line:#26364d;--muted:#93a4bb;--accent:#8172f2;--text:#eef3fb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px system-ui,Arial}
+header{height:62px;display:flex;align-items:center;gap:7px;padding:8px 10px;background:#101a2b;border-bottom:1px solid var(--line);position:relative;z-index:5}
+.brand{font-weight:800;white-space:nowrap;margin-inline:5px}.brand span{color:#a99fff}
+button,input{font:inherit}.btn{height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#18253a;color:var(--text);cursor:pointer}
+.address{display:flex;gap:7px;flex:1;min-width:0}.address input{width:100%;min-width:0;height:40px;padding:0 12px;background:#081322;border:1px solid var(--line);border-radius:10px;color:white;direction:ltr;outline:none}.address input:focus{border-color:var(--accent)}
+.go{background:var(--accent);border:0;border-radius:10px;padding:0 18px;color:#fff;font-weight:700}
+#view{position:absolute;top:62px;left:0;right:0;bottom:0;background:#fff}
+#proxy-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:white}
+#welcome{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,#243252,#0b1220 68%);z-index:2}
+#welcome.hidden{display:none}h1{font-size:clamp(25px,5vw,42px);margin:0 0 10px}p{color:var(--muted);max-width:500px;line-height:1.8}
+.quick{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}.quick button{height:40px;border:1px solid var(--line);border-radius:10px;background:#18253a;color:white;padding:0 14px}
+#status{font-size:12px;color:#8ce0b2;white-space:nowrap}
+@media(max-width:620px){header{height:58px;padding:6px;gap:5px}.brand{display:none}.btn{min-width:34px;height:38px;padding:0 8px}.address input{height:38px;padding:0 8px}.go{padding:0 12px}#view{top:58px}}
+</style>
+<script src="/scram/scramjet.all.js"></script>
+<script src="/baremux/index.js"></script>
+<script src="/register-sw.js" defer></script>
+<script src="/search.js" defer></script>
+<script src="/index.js" defer></script>
+</head>
 <body>
 <header>
-  <div class="brand">GEMINI <span>PROXY</span></div>
-  <button class="iconbtn" id="back" title="رجوع">←</button>
-  <button class="iconbtn" id="forward" title="للأمام">→</button>
-  <button class="iconbtn" id="reload" title="تحديث">↻</button>
-  <form class="address" id="navForm"><input id="address" autocomplete="off" spellcheck="false" inputmode="url" placeholder="اكتب رابط الموقع أو ابحث في جوجل…"><button class="go" type="submit">فتح</button></form>
-  <button class="iconbtn" id="newtab" title="تبويب جديد">＋</button>
-  <button class="iconbtn" id="settings" title="الإعدادات">⚙</button>
+ <div class="brand">SPRIX <span>PROXY</span></div>
+ <button class="btn" id="back" aria-label="رجوع">‹</button>
+ <button class="btn" id="forward" aria-label="للأمام">›</button>
+ <button class="btn" id="reload" aria-label="تحديث">↻</button>
+ <form class="address" id="proxy-form">
+  <input id="address" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="اكتب رابط الموقع أو ابحث...">
+  <button class="go" type="submit">فتح</button>
+ </form>
+ <span id="status">يتم الاتصال...</span>
 </header>
-<main>
-  <section class="browser">
-    <canvas id="screen"></canvas>
-    <div class="welcome" id="welcome"><div><h1>تصفح من خلال البروكسي<br><span style="color:#a99fff">مع مساعد Gemini</span></h1><p>اكتب رابط الموقع بالأعلى واضغط فتح لبدء التصفح.</p><div class="quick"><button class="btn" data-url="https://www.google.com">Google</button><button class="btn" data-url="https://www.wikipedia.org">Wikipedia</button><button class="btn" data-url="https://www.youtube.com">YouTube</button></div></div></div>
-    <div id="hint">جاري الاتصال بالمتصفح…</div>
-  </section>
-  <aside>
-    <div class="aihead"><strong>✦ Gemini Assistant</strong><span class="status" id="status">جاري الاتصال</span></div>
-    <div class="tools"><button class="btn" id="summarize">تلخيص الصفحة</button><button class="btn" id="translate">ترجمة</button><button class="btn" id="voice">🎙 تحدث</button></div>
-    <div class="messages" id="messages"><div class="msg ai"><small>GEMINI</small>أهلاً! افتح أي موقع واسألني عنه.</div></div>
-    <div class="composer"><textarea id="question" placeholder="اسأل عن الصفحة الحالية…"></textarea><div class="composerrow"><button class="btn" id="speakAnswer">🔊 قراءة</button><button class="btn primary" id="send">إرسال ↗</button></div></div>
-    <div class="hint">المساعد يقرأ محتوى الصفحة المفتوحة داخل المتصفح.</div>
-  </aside>
-</main>
-<div class="overlay" id="settingsModal"><div class="modal"><h3>إعدادات البروكسي</h3><p class="muted">مفتاح الدخول للخادم (اتركه فارغًا إذا لم يكن مطلوبًا).</p><input id="key" type="password" placeholder="مفتاح الدخول"><p id="healthText" class="muted">الاتصال بالمتصفح البعيد.</p><button class="btn" id="saveKey">حفظ والاتصال</button><button class="btn" id="closeSettings">إغلاق</button></div></div>
-<script>
-const $=id=>document.getElementById(id),canvas=$('screen'),ctx=canvas.getContext('2d');
-let ws=null,lastAnswer='',currentUrl='',history=[];
-const saved=localStorage.getItem('sprix_access_key')||'';$('key').value=saved;
-function status(s){$('status').textContent=s}
-function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
-function normalize(raw){let v=raw.trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(/^[^\s]+\.[^\s]+$/.test(v))return'https://'+v;return'https://www.google.com/search?q='+encodeURIComponent(v)}
-function navigate(raw){const u=normalize(raw);if(!u)return;currentUrl=u;$('address').value=u;$('welcome').classList.add('hidden');send({t:'go',url:u})}
-function connect(){const key=$('key').value.trim();localStorage.setItem('sprix_access_key',key);const proto=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(proto+'//'+location.host+'/ws?k='+encodeURIComponent(key));ws.binaryType='blob';
-ws.onopen=()=>{status('متصل');$('hint').textContent='المتصفح متصل';$('settingsModal').classList.remove('show')};
-ws.onclose=()=>{status('غير متصل');$('hint').textContent='انقطع الاتصال — أعد المحاولة'};
-ws.onerror=()=>status('تعذر الاتصال');
-ws.onmessage=async ev=>{if(typeof ev.data==='string'){let m;try{m=JSON.parse(ev.data)}catch{return}
-if(m.t==='status'){status(m.ready?'جاهز':'جاري التشغيل');if(m.error)$('hint').textContent=m.error}
-if(m.t==='tabs'){const t=(m.tabs||[]).find(x=>x.id===m.active);if(t){currentUrl=t.url||'';$('address').value=currentUrl;$('welcome').classList.add('hidden')}}
-if(m.t==='error')status(m.message);return}
-try{const bmp=await createImageBitmap(ev.data);canvas.width=bmp.width;canvas.height=bmp.height;const box=$('screen').parentElement;const scale=Math.min(box.clientWidth/bmp.width,box.clientHeight/bmp.height);canvas.style.width=(bmp.width*scale)+'px';canvas.style.height=(bmp.height*scale)+'px';ctx.drawImage(bmp,0,0);bmp.close();$('welcome').classList.add('hidden');$('hint').style.display='none'}catch{}};
-}
-function addMessage(role,text){const box=document.createElement('div');box.className='msg '+(role==='user'?'user':'ai');const label=document.createElement('small');label.textContent=role==='user'?'YOU':'GEMINI';const body=document.createElement('div');body.textContent=text;box.append(label,body);$('messages').appendChild(box);$('messages').scrollTop=$('messages').scrollHeight}
-async function ask(q){q=(q||$('question').value).trim();if(!q)return;$('question').value='';addMessage('user',q);status('Gemini يفكر…');$('send').disabled=true;try{const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','X-Key':localStorage.getItem('sprix_access_key')||''},body:JSON.stringify({q})});const d=await r.json();if(!r.ok||d.error)throw Error(d.error||'تعذر طلب المساعدة');lastAnswer=d.text||'لم تصل إجابة';addMessage('ai',lastAnswer);status('متصل')}catch(e){addMessage('ai','خطأ: '+e.message);status('خطأ')}finally{$('send').disabled=false}}
-$('navForm').addEventListener('submit',e=>{e.preventDefault();navigate($('address').value)});
-$('back').onclick=()=>send({t:'back'});$('forward').onclick=()=>send({t:'fwd'});$('reload').onclick=()=>send({t:'reload'});$('newtab').onclick=()=>send({t:'new',url:currentUrl||undefined});
-$('send').onclick=()=>ask();$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
-$('summarize').onclick=()=>ask('لخص الصفحة المفتوحة في نقاط واضحة.');$('translate').onclick=()=>ask('ترجم محتوى الصفحة المفتوحة إلى العربية.');
-$('settings').onclick=()=>$('settingsModal').classList.add('show');$('closeSettings').onclick=()=>$('settingsModal').classList.remove('show');$('saveKey').onclick=()=>{ws?.close();connect()};
-$('speakAnswer').onclick=()=>{if(lastAnswer&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastAnswer);u.lang='ar';speechSynthesis.speak(u)}};
-$('voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMessage('ai','الإملاء الصوتي غير مدعوم في هذا المتصفح.');return}const r=new SR();r.lang='ar-EG';r.onresult=e=>$('question').value=e.results[0][0].transcript;r.start()};
-document.querySelectorAll('[data-url]').forEach(b=>b.onclick=()=>navigate(b.dataset.url));
-function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
-let down=null;canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);down=point(e)});canvas.addEventListener('pointerup',e=>{e.preventDefault();if(down){const p=point(e);send({t:'click',x:p.x,y:p.y});down=null}});canvas.addEventListener('wheel',e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})},{passive:false});
-window.addEventListener('resize',()=>{if(canvas.width){const box=canvas.parentElement;const s=Math.min(box.clientWidth/canvas.width,box.clientHeight/canvas.height);canvas.style.width=canvas.width*s+'px';canvas.style.height=canvas.height*s+'px'}});
-connect();
-</script></body></html>
+<div id="view">
+ <div id="welcome"><div><h1>متصفح البروكسي</h1><p>تصفح المواقع داخل الصفحة مباشرة، بدون بث شاشة المتصفح البعيد.</p><div class="quick"><button data-url="https://sprixportal.jp/">Sprix Portal</button><button data-url="https://www.google.com/">Google</button><button data-url="https://www.wikipedia.org/">Wikipedia</button></div></div></div>
+</div>
+</body>
+</html>
