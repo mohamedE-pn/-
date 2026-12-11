@@ -1,6 +1,6 @@
 const express=require('express'),http=require('http'),{WebSocketServer}=require('ws'),{chromium}=require('playwright');
 const KEY=process.env.ACCESS_KEY||'';
-const HOME=process.env.HOME_URL||'https://sprix-portal.com/';
+const HOME='https://sprixportal.jp/';
 const KEYS=(process.env.GEMINI_API_KEYS||'').split(',').map(s=>s.trim()).filter(Boolean);
 let ki=0,ctx=null,active=null,cdp=null,nextId=1,ready=false,startError=null;
 const tabs=new Map();
