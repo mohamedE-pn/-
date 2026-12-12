@@ -62,7 +62,8 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(89
 
 /* Guided curriculum selection */
 .selection-card{margin-bottom:18px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.choice-btn{border:1px solid var(--line);border-radius:15px;padding:18px 14px;background:var(--panel2);color:var(--text);font-weight:850;transition:.18s}.choice-btn:hover,.choice-btn.selected{border-color:var(--accent);background:rgba(80,135,220,.14);box-shadow:0 0 0 2px rgba(89,145,225,.12)}.choice-btn small{display:block;color:var(--muted);font-weight:500;margin-top:5px}.selection-step{margin-top:12px}.selection-summary{color:var(--muted);font-size:13px;margin:6px 0}.selection-actions{display:flex;gap:10px;flex-wrap:wrap}.selection-actions .btn{margin-top:8px}@media(max-width:480px){.choice-grid{gap:8px}.choice-btn{padding:15px 9px}}
-\n#message{margin-top:13px;padding:10px 12px;border-radius:11px;background:rgba(105,132,166,.08);color:var(--muted);font-size:12px;white-space:pre-wrap}
+
+#message{margin-top:13px;padding:10px 12px;border-radius:11px;background:rgba(105,132,166,.08);color:var(--muted);font-size:12px;white-space:pre-wrap}
 .good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}
 .hidden{display:none!important}
 .side-stack{display:grid;gap:14px}
@@ -154,7 +155,8 @@ $('selectionCard').addEventListener('click',e=>{
  if(grade){$('grade').value=grade.dataset.grade;$('selectionSummary').textContent='النظام: '+($('schoolType').value==='government'?'حكومي / عام':'لغات')+' · السنة: '+(grade.dataset.grade==='first'?'أولى ثانوي':'تانية ثانوي');$('selectionCard').classList.add('hidden');$('loginCard').classList.remove('hidden');}
 });
 $('changeSchool').addEventListener('click',()=>{$('grade').value='';$('schoolType').value='';$('gradeStep').classList.add('hidden');$('schoolStep').classList.remove('hidden');$('selectionCard').querySelectorAll('[data-school]').forEach(b=>b.classList.remove('selected'));});
-\n$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;btn.textContent='جاري الاتصال...';$('message').textContent='جاري التحقق من بيانات الدخول والاتصال ببوابة QUREO...';try{const d=await api('/api/qureo/connect',{method:'POST',body:JSON.stringify({student_id:$('studentId').value.trim(),password:$('password').value,grade:$('grade').value,school_type:$('schoolType').value})});$('password').value='';render(d.user);$('message').textContent='تم الاتصال بنجاح.';}catch(err){$('message').textContent=err.message;}finally{btn.disabled=false;btn.textContent='تسجيل الدخول وجلب الفصول';}});
+
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;btn.textContent='جاري الاتصال...';$('message').textContent='جاري التحقق من بيانات الدخول والاتصال ببوابة QUREO...';try{const d=await api('/api/qureo/connect',{method:'POST',body:JSON.stringify({student_id:$('studentId').value.trim(),password:$('password').value,grade:$('grade').value,school_type:$('schoolType').value})});$('password').value='';render(d.user);$('message').textContent='تم الاتصال بنجاح.';}catch(err){$('message').textContent=err.message;}finally{btn.disabled=false;btn.textContent='تسجيل الدخول وجلب الفصول';}});
 $('courses').addEventListener('click',async e=>{
   const btn=e.target.closest('[data-chapter]');
   if(!btn)return;
