@@ -1,65 +1,28 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المتصفح</title>
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11151d"><title>QUREO AI Browser</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#1e1f24;color:#eee;display:flex;flex-direction:column;height:100vh}
-#tabs{display:flex;gap:4px;padding:6px 6px 0;overflow-x:auto;background:#15161a}
-.tab{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px 8px 0 0;background:#2a2c33;max-width:180px;cursor:pointer;white-space:nowrap;font-size:13px}
-.tab.on{background:#3a3d47}.tab span{overflow:hidden;text-overflow:ellipsis}
-button{background:#3a3d47;color:#eee;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
-#bar{display:flex;gap:6px;padding:6px;background:#3a3d47}
-#url{flex:1;direction:ltr;border:0;border-radius:6px;padding:7px;background:#1e1f24;color:#eee}
-#main{flex:1;display:flex;min-height:0}
-#view{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;background:#000;position:relative}
-#v{width:100%;max-height:100%;object-fit:contain;aspect-ratio:16/9;user-select:none;touch-action:none}
-#kb{position:absolute;opacity:0;width:1px;height:1px}
-#ai{width:320px;display:none;flex-direction:column;background:#23252b;padding:8px;gap:6px}
-#ai.show{display:flex}#out{flex:1;overflow:auto;white-space:pre-wrap;font-size:14px;background:#1e1f24;border-radius:6px;padding:8px}
-textarea{background:#1e1f24;color:#eee;border:0;border-radius:6px;padding:8px;resize:none}
-@media(max-width:700px){#ai.show{position:fixed;inset:auto 0 0 0;height:55vh;width:auto;z-index:5}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#171a21;color:#edf2f9;display:flex;flex-direction:column;height:100dvh}
+header{padding:9px 13px;background:#101319;border-bottom:1px solid #303744;display:flex;align-items:center;justify-content:space-between;gap:8px}header strong{font-size:14px}header small{color:#8e9bad;font-size:11px}
+#tabs{display:flex;gap:5px;padding:6px;background:#11151b;overflow-x:auto}.tab{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;background:#292f39;max-width:190px;cursor:pointer;white-space:nowrap;font-size:12px}.tab.on{background:#46556b}.tab span{overflow:hidden;text-overflow:ellipsis}
+button{background:#3d526d;color:white;border:0;border-radius:7px;padding:8px 11px;cursor:pointer}button:disabled{opacity:.5}#bar{display:flex;gap:6px;padding:7px;background:#252c36}#url{flex:1;min-width:60px;direction:ltr;border:1px solid #3c4654;border-radius:7px;padding:8px;background:#11151b;color:#fff}
+#main{flex:1;min-height:0;display:flex}#view{flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#050607;position:relative}#v{width:100%;height:100%;object-fit:contain;user-select:none;touch-action:none}#kb{position:absolute;opacity:0;width:1px;height:1px}
+#ai{width:340px;display:none;flex-direction:column;background:#202630;padding:10px;gap:8px;border-right:1px solid #3b4654}#ai.show{display:flex}#out{flex:1;min-height:90px;overflow:auto;white-space:pre-wrap;font-size:14px;line-height:1.7;background:#11151b;border-radius:7px;padding:10px}textarea{background:#11151b;color:white;border:1px solid #3c4654;border-radius:7px;padding:9px;resize:vertical}
+.note{font-size:11px;color:#9eabba;padding:5px 10px;background:#171d26}
+@media(max-width:720px){#main{position:relative}#ai.show{position:absolute;inset:auto 0 0;width:100%;height:52%;z-index:4;border:0;border-top:1px solid #4b586b}header{padding:7px 10px}#bar{gap:4px;padding:6px}button{padding:7px 9px;font-size:12px}}
 </style></head><body>
-<div id="tabs"></div>
-<div id="bar"><button id="bk">رجوع</button><button id="fw">تقدم</button><button id="rl">⟳</button>
-<input id="url" placeholder="اكتب رابط أو بحث"><button id="go">اذهب</button><button id="ab">✨ Gemini</button></div>
-<div id="main"><div id="view"><img id="v" draggable="false"><input id="kb" autocomplete="off" autocapitalize="off"></div>
-<div id="ai"><div id="out">اسألني عن الصفحة المفتوحة.</div><textarea id="q" rows="3" placeholder="اكتب سؤالك"></textarea><button id="ask">إرسال</button></div></div>
+<header><div><strong>QUREO AI Browser</strong><br><small>متصفح تعليمي بجلسة خاصة على السيرفر</small></div><button id="ab">✨ مساعد AI</button></header>
+<div id="tabs"></div><div id="bar"><button id="bk">‹</button><button id="fw">›</button><button id="rl">⟳</button><input id="url" placeholder="اكتب رابط QUREO أو عنوان صفحة"><button id="go">اذهب</button></div>
+<div class="note">سجّل الدخول بنفسك داخل الصفحة. لا تكتب كلمة المرور في مربع المساعد.</div>
+<div id="main"><div id="view"><img id="v" draggable="false" alt="عرض المتصفح"><input id="kb" autocomplete="off" autocapitalize="off"></div><section id="ai"><strong>مساعد QUREO</strong><div id="out">افتح سؤالًا في المتصفح، ثم اكتب: اشرح السؤال أو حلّه.</div><textarea id="q" rows="3" placeholder="اكتب سؤالك عن الصفحة..."></textarea><button id="ask">حلّل السؤال</button></section></div>
 <script>
-let K=localStorage.k;if(K===undefined){K=prompt('كلمة السر (ACCESS_KEY)')||'';localStorage.k=K}
-const ws=new WebSocket((location.protocol=='https:'?'wss':'ws')+'://'+location.host+'/ws?k='+encodeURIComponent(K));
-const $=id=>document.getElementById(id),v=$('v'),kb=$('kb'),send=o=>ws.readyState==1&&ws.send(JSON.stringify(o));
-let last='';
-ws.onmessage=e=>{
-  if(typeof e.data!='string'){const u=URL.createObjectURL(e.data);v.onload=()=>URL.revokeObjectURL(u);v.src=u;return}
-  const m=JSON.parse(e.data);if(m.t!='tabs')return;
-  $('tabs').innerHTML='';
-  m.tabs.forEach(t=>{
-    const d=document.createElement('div');d.className='tab'+(t.id==m.active?' on':'');
-    d.innerHTML='<span></span><b>✕</b>';d.firstChild.textContent=t.title;
-    d.onclick=ev=>send(ev.target.tagName=='B'?{t:'close',id:t.id}:{t:'switch',id:t.id});
-    $('tabs').appendChild(d);
-    if(t.id==m.active&&document.activeElement!=$('url'))$('url').value=t.url;
-  });
-  const n=document.createElement('button');n.textContent='+';n.onclick=()=>send({t:'new'});$('tabs').appendChild(n);
-};
-ws.onclose=()=>{if(!last){localStorage.removeItem('k')}document.title='انقطع الاتصال'};
-const pos=e=>{const r=v.getBoundingClientRect(),s=Math.min(r.width/1280,r.height/720),w=1280*s,h=720*s;return{x:(e.clientX-r.left-(r.width-w)/2)/s,y:(e.clientY-r.top-(r.height-h)/2)/s}};
-v.onclick=e=>{last=1;send({t:'click',...pos(e)});kb.focus()};
-v.onwheel=e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})};
-let ty=null;v.ontouchstart=e=>ty=e.touches[0].clientY;
-v.ontouchmove=e=>{e.preventDefault();const y=e.touches[0].clientY;send({t:'wheel',dy:(ty-y)*1.5});ty=y};
-const SP=['Enter','Backspace','Tab','Escape','Delete','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
-kb.onkeydown=e=>{if(SP.includes(e.key)){e.preventDefault();send({t:'key',k:e.key})}};
-kb.oninput=e=>{
-  if(e.inputType=='deleteContentBackward')send({t:'key',k:'Backspace'});
-  else if(e.inputType=='insertLineBreak')send({t:'key',k:'Enter'});
-  else if(e.data)send({t:'text',s:e.data});
-  kb.value='';
-};
-$('go').onclick=()=>send({t:'go',url:$('url').value});
-$('url').onkeydown=e=>{if(e.key=='Enter'){send({t:'go',url:$('url').value});$('url').blur()}};
-$('bk').onclick=()=>send({t:'back'});$('fw').onclick=()=>send({t:'fwd'});$('rl').onclick=()=>send({t:'reload'});
-$('ab').onclick=()=>$('ai').classList.toggle('show');
-$('ask').onclick=async()=>{
-  const q=$('q').value.trim();if(!q)return;$('out').textContent='جاري التفكير...';
-  try{const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','x-key':K},body:JSON.stringify({q})});
-  const j=await r.json();$('out').textContent=j.text||j.error}catch{$('out').textContent='حصل خطأ'}
-};
+const $=id=>document.getElementById(id);let key=localStorage.getItem('qrb-key')||'';if(!key){key=prompt('مفتاح دخول المتصفح (ACCESS_KEY)')||'';if(key)localStorage.setItem('qrb-key',key)}
+const socket=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws?k='+encodeURIComponent(key));socket.binaryType='blob';
+const send=m=>socket.readyState===1&&socket.send(JSON.stringify(m));const view=$('view'),img=$('v'),kb=$('kb');
+socket.onmessage=e=>{if(typeof e.data!=='string'){const u=URL.createObjectURL(e.data);img.onload=()=>URL.revokeObjectURL(u);img.src=u;return}let m;try{m=JSON.parse(e.data)}catch{return}if(m.t!=='tabs')return;$('tabs').replaceChildren();m.tabs.forEach(t=>{const d=document.createElement('div');d.className='tab'+(t.id===m.active?' on':'');const title=document.createElement('span');title.textContent=t.title;const close=document.createElement('b');close.textContent='×';d.append(title,close);d.onclick=e=>send(e.target===close?{t:'close',id:t.id}:{t:'switch',id:t.id});$('tabs').append(d)});const add=document.createElement('button');add.textContent='+';add.onclick=()=>send({t:'new',url:'https://me-portal.qureo.education/login'});$('tabs').append(add);const active=m.tabs.find(t=>t.id===m.active);if(active&&document.activeElement!==$('url'))$('url').value=active.url});
+socket.onclose=()=>{$('out').textContent='انقطع اتصال المتصفح. حدّث الصفحة أو تحقق من مفتاح الدخول.'};
+const point=e=>{const r=img.getBoundingClientRect();return{x:(e.clientX-r.left)*1280/r.width,y:(e.clientY-r.top)*800/r.height}};
+img.onclick=e=>{send({t:'click',...point(e)});kb.focus()};img.onwheel=e=>{e.preventDefault();send({t:'wheel',dy:e.deltaY})};let touchY=null;img.ontouchstart=e=>touchY=e.touches[0].clientY;img.ontouchmove=e=>{e.preventDefault();const y=e.touches[0].clientY;send({t:'wheel',dy:(touchY-y)*1.5});touchY=y};
+const specials=['Enter','Backspace','Tab','Escape','Delete','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];kb.onkeydown=e=>{if(specials.includes(e.key)){e.preventDefault();send({t:'key',k:e.key})}};kb.oninput=e=>{if(e.inputType==='deleteContentBackward')send({t:'key',k:'Backspace'});else if(e.data)send({t:'text',s:e.data});kb.value=''};
+function navigate(){send({t:'go',url:$('url').value});$('url').blur()}$('go').onclick=navigate;$('url').onkeydown=e=>{if(e.key==='Enter')navigate()};$('bk').onclick=()=>send({t:'back'});$('fw').onclick=()=>send({t:'fwd'});$('rl').onclick=()=>send({t:'reload'});$('ab').onclick=()=>$('ai').classList.toggle('show');
+$('ask').onclick=async()=>{const q=$('q').value.trim();if(!q)return;$('ask').disabled=true;$('out').textContent='جاري قراءة الصفحة وتحليل السؤال...';try{const r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json','x-key':key},body:JSON.stringify({q})});const j=await r.json();$('out').textContent=j.text||j.error||'لم يصل رد.'}catch{$('out').textContent='تعذر الاتصال بمساعد AI.'}finally{$('ask').disabled=false}};
 </script></body></html>
