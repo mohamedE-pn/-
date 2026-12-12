@@ -11,6 +11,8 @@ const PROFILE = process.env.PROFILE_DIR || '/config/chromium-profile';
 let context;
 let activeId = null;
 let screenshotTimer = null;
+let screenshotBusy = false;
+let screenshotFrames = 0;
 let nextId = 1;
 let keyIndex = 0;
 const tabs = new Map();
@@ -82,16 +84,18 @@ async function activate(id) {
     // Use Playwright screenshots instead of CDP screencast: this is more reliable
     // in headless Chromium containers and sends actual rendered frames to mobile clients.
     const capture = async () => {
-      if (tabs.get(activeId) !== page || page.isClosed()) return;
+      if (screenshotBusy || tabs.get(activeId) !== page || page.isClosed()) return;
+      screenshotBusy = true;
       try {
-        const frame = await page.screenshot({ type: 'jpeg', quality: 65, timeout: 10000 });
-        broadcast(frame);
+        const frame = await page.screenshot({ type: 'jpeg', quality: 70, timeout: 15000, animations: 'disabled' });
+        screenshotFrames++;
+        if (wss.clients.size) broadcast(frame);
       } catch (error) {
         console.error('Screenshot capture error:', error.message);
-      }
+      } finally { screenshotBusy = false; }
     };
     await capture();
-    screenshotTimer = setInterval(capture, 500);
+    screenshotTimer = setInterval(capture, 700);
   } catch (error) {
     console.error('Screenshot startup error:', error.message);
   }
@@ -118,6 +122,9 @@ function addTab(page) {
 }
 
 wss.on('connection', ws => {
+  console.log('Remote browser websocket connected');
+  ws.send(JSON.stringify({ t: 'status', connected: true, frames: screenshotFrames }));
+  ws.on('close', () => console.log('Remote browser websocket disconnected'));
   sendTabs();
   if (activeId !== null) activate(activeId).catch(() => {});
   ws.on('message', async raw => {
@@ -126,6 +133,9 @@ wss.on('connection', ws => {
     let page = tabs.get(activeId);
     try {
       switch (message.t) {
+        case 'status':
+          ws.send(JSON.stringify({ t: 'status', connected: true, frames: screenshotFrames, active: activeId }));
+          break;
         case 'new': {
           const next = await context.newPage();
           if (message.url) await next.goto(fixUrl(message.url), { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
