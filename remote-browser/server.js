@@ -19,7 +19,22 @@ const pageIds = new WeakMap();
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
-app.use(express.static('public', { extensions: ['html'] }));
+// Prevent stale Scramjet UI/service-worker assets from keeping the old proxy page alive.
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
+const retireOldWorker = (_req, res) => res.type('application/javascript').send(
+  "self.addEventListener('install',e=>self.skipWaiting());" +
+  "self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.registration.unregister();const cs=await self.clients.matchAll({type:'window'});for(const c of cs)await c.navigate(c.url)})()));"
+);
+app.get('/sw.js', retireOldWorker);
+app.get('/register-sw.js', (_req, res) => res.type('application/javascript').send("/* legacy registration disabled */"));
+app.use(express.static('public', { extensions: ['html'], setHeaders: res => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+} }));
 app.get('/health', (_req, res) => res.status(200).json({ ok: true, service: 'qureo-browser' }));
 app.get('/api/status', (req, res) => {
   if (!authorized(req)) return res.status(401).json({ error: 'Unauthorized' });
