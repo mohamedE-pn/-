@@ -151,7 +151,7 @@ async function pollAgent(){
     const status=a.status==='running'?'الوكيل يعمل':a.status==='completed'?'اكتمل التشغيل':a.status==='stopped'?'تم إيقاف الوكيل':a.status==='error'?'توقف بسبب خطأ':'جاهز';
     $('agentStatus').textContent=status+' · '+a.processed+'/'+a.total+' فصل · تم الإرسال: '+a.success_count+' · تم التخطي/الأخطاء: '+a.skipped_count;
     $('agentResults').innerHTML=(a.results||[]).slice(-8).map(x=>'<div class="info-row"><span>'+esc(x.course)+' — '+esc(x.chapter)+'</span><strong class="'+(x.status==='submitted'?'good':'warn')+'">'+(x.status==='submitted'?'تم الإرسال':'تم التخطي')+'</strong></div>').join('');
-    const running=a.status==='running',start=$('[data-agent-start]'),stop=$('[data-agent-stop]');
+    const running=a.status==='running',start=document.querySelector('[data-agent-start]'),stop=document.querySelector('[data-agent-stop]');
     if(start)start.disabled=running;if(stop)stop.disabled=!running;
     if(running){clearTimeout(agentPollTimer);agentPollTimer=setTimeout(pollAgent,1600);}
   }catch(err){$('agentStatus').textContent=err.message;}
