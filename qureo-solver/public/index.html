@@ -59,7 +59,10 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(89
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 .wide{width:100%;margin-top:18px}
 .secondary{background:rgba(120,140,165,.16);border:1px solid var(--line);color:var(--text);box-shadow:none}
-#message{margin-top:13px;padding:10px 12px;border-radius:11px;background:rgba(105,132,166,.08);color:var(--muted);font-size:12px;white-space:pre-wrap}
+
+/* Guided curriculum selection */
+.selection-card{margin-bottom:18px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.choice-btn{border:1px solid var(--line);border-radius:15px;padding:18px 14px;background:var(--panel2);color:var(--text);font-weight:850;transition:.18s}.choice-btn:hover,.choice-btn.selected{border-color:var(--accent);background:rgba(80,135,220,.14);box-shadow:0 0 0 2px rgba(89,145,225,.12)}.choice-btn small{display:block;color:var(--muted);font-weight:500;margin-top:5px}.selection-step{margin-top:12px}.selection-summary{color:var(--muted);font-size:13px;margin:6px 0}.selection-actions{display:flex;gap:10px;flex-wrap:wrap}.selection-actions .btn{margin-top:8px}@media(max-width:480px){.choice-grid{gap:8px}.choice-btn{padding:15px 9px}}
+\n#message{margin-top:13px;padding:10px 12px;border-radius:11px;background:rgba(105,132,166,.08);color:var(--muted);font-size:12px;white-space:pre-wrap}
 .good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}
 .hidden{display:none!important}
 .side-stack{display:grid;gap:14px}
@@ -98,22 +101,23 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(89
   <div class="curriculum"><span class="label">الصف الثاني الثانوي</span><strong>25 فصل</strong><span class="tag">Python</span></div>
 </section>
 <div class="layout">
-  <section class="card login-card" id="loginCard">
+  <section class="card selection-card" id="selectionCard">
+    <div class="card-head"><div><h2>اختار نظامك الدراسي</h2><div class="muted" style="font-size:12px">حدد نوع التعليم والسنة قبل تسجيل الدخول</div></div><span class="pill">الخطوة 1 من 2</span></div>
+    <div id="schoolStep" class="selection-step"><strong>نوع التعليم</strong><div class="choice-grid">
+      <button class="choice-btn" type="button" data-school="government">حكومي / عام<small>التعليم الحكومي</small></button>
+      <button class="choice-btn" type="button" data-school="languages">لغات<small>مدارس اللغات</small></button>
+    </div></div>
+    <div id="gradeStep" class="selection-step hidden"><strong>السنة الدراسية</strong><div class="selection-summary" id="chosenSchool"></div><div class="choice-grid">
+      <button class="choice-btn" type="button" data-grade="first">أولى ثانوي<small>الصف الأول</small></button>
+      <button class="choice-btn" type="button" data-grade="second">تانية ثانوي<small>الصف الثاني</small></button>
+    </div><div class="selection-actions"><button class="btn secondary" type="button" id="changeSchool">تغيير نوع التعليم</button></div></div>
+  </section>
+  <section class="card login-card hidden" id="loginCard">
     <div class="card-head"><div><h2>تسجيل الدخول إلى QUREO</h2><div class="muted" style="font-size:12px">اتصل بحسابك لجلب المسارات والفصول</div></div><span class="pill">اتصال آمن</span></div>
     <form id="loginForm">
-      <label for="grade">الصف الدراسي</label>
-      <select id="grade" required>
-        <option value="first">الصف الأول الثانوي</option>
-        <option value="second">الصف الثاني الثانوي</option>
-      </select>
-      <label for="schoolType">نوع التعليم</label>
-      <select id="schoolType" required>
-        <option value="government">حكومي / عام</option>
-        <option value="languages">لغات</option>
-        <option value="private">خاص</option>
-        <option value="technical">فني</option>
-        <option value="bakaloria">بكالوريا</option>
-      </select>
+      <input id="grade" type="hidden" value="">
+      <input id="schoolType" type="hidden" value="">
+      <div class="selection-summary" id="selectionSummary"></div>
       <label for="studentId">اسم المستخدم / كود الطالب</label><input id="studentId" autocomplete="username" required placeholder="أدخل بيانات حساب QUREO">
       <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required placeholder="••••••••">
       <button class="btn wide" id="loginBtn" type="submit">تسجيل الدخول وجلب الفصول</button>
@@ -140,8 +144,17 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(89
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(url,options={}){const r=await fetch(url,{credentials:'same-origin',headers:{'Content-Type':'application/json',...(options.headers||{})},...options});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'حدث خطأ في الاتصال');return d;}
-function render(user){$('loginCard').classList.add('hidden');document.querySelector('.side-stack').classList.add('hidden');$('account').classList.remove('hidden');const u=user.user||{};const st=user.student||{};$('accountInfo').textContent=st.name||u.name||st.student_id||'تم تسجيل الدخول';const root=$('courses');const courses=user.courses||[];if(!courses.length){root.innerHTML='<div class="card course-card">تم تسجيل الدخول، لكن لم تصل قائمة المسارات من المنصة. '+esc((user.course_errors||[]).length?'تعذر تحميل بعض المسارات.':'')+'</div>';return;}root.innerHTML=courses.map(course=>{const chapters=course.chapters||[];return '<section class="card course-card"><h2>'+esc(course.name)+'</h2><div class="stats"><div class="stat"><strong>'+Number(course.total_chapters||0)+'</strong><span>كل الفصول</span></div><div class="stat"><strong>'+Number(course.completed_chapters||0)+'</strong><span>مكتمل</span></div><div class="stat"><strong>'+Number(course.incomplete_chapters||0)+'</strong><span>غير مكتمل</span></div></div>'+chapters.map(ch=>{const done=ch.status==='completed';const covered=Number(ch.bank_coverage||0)>=100;return '<div class="chapter"><div><div class="chapter-title">الفصل '+Number(ch.seq||0)+' — '+esc(ch.name||'بدون اسم')+'</div><div class="chapter-meta">الأسئلة: '+Number(ch.question_count||0)+' · تغطية البنك: '+Number(ch.bank_coverage||0)+'%</div></div><div><span class="'+(done?'good':covered?'good':'warn')+'">'+(done?'مكتمل':covered?'جاهز للحل':'إجابات غير مكتملة')+'</span> '+(!done&&covered?'<button class="solve" data-chapter="'+esc(ch.id)+'">حل الفصل</button>':'')+'</div></div>';}).join('')+'</section>';}).join('');}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;btn.textContent='جاري الاتصال...';$('message').textContent='جاري التحقق من بيانات الدخول والاتصال ببوابة QUREO...';try{const d=await api('/api/qureo/connect',{method:'POST',body:JSON.stringify({student_id:$('studentId').value.trim(),password:$('password').value,grade:$('grade').value,school_type:$('schoolType').value})});$('password').value='';render(d.user);$('message').textContent='تم الاتصال بنجاح.';}catch(err){$('message').textContent=err.message;}finally{btn.disabled=false;btn.textContent='تسجيل الدخول وجلب الفصول';}});
+function render(user){$('selectionCard').classList.add('hidden');$('loginCard').classList.add('hidden');document.querySelector('.side-stack').classList.add('hidden');$('account').classList.remove('hidden');const u=user.user||{};const st=user.student||{};$('accountInfo').textContent=st.name||u.name||st.student_id||'تم تسجيل الدخول';const root=$('courses');const courses=user.courses||[];if(!courses.length){root.innerHTML='<div class="card course-card">تم تسجيل الدخول، لكن لم تصل قائمة المسارات من المنصة. '+esc((user.course_errors||[]).length?'تعذر تحميل بعض المسارات.':'')+'</div>';return;}root.innerHTML=courses.map(course=>{const chapters=course.chapters||[];return '<section class="card course-card"><h2>'+esc(course.name)+'</h2><div class="stats"><div class="stat"><strong>'+Number(course.total_chapters||0)+'</strong><span>كل الفصول</span></div><div class="stat"><strong>'+Number(course.completed_chapters||0)+'</strong><span>مكتمل</span></div><div class="stat"><strong>'+Number(course.incomplete_chapters||0)+'</strong><span>غير مكتمل</span></div></div>'+chapters.map(ch=>{const done=ch.status==='completed';const covered=Number(ch.bank_coverage||0)>=100;return '<div class="chapter"><div><div class="chapter-title">الفصل '+Number(ch.seq||0)+' — '+esc(ch.name||'بدون اسم')+'</div><div class="chapter-meta">الأسئلة: '+Number(ch.question_count||0)+' · تغطية البنك: '+Number(ch.bank_coverage||0)+'%</div></div><div><span class="'+(done?'good':covered?'good':'warn')+'">'+(done?'مكتمل':covered?'جاهز للحل':'إجابات غير مكتملة')+'</span> '+(!done&&covered?'<button class="solve" data-chapter="'+esc(ch.id)+'">حل الفصل</button>':'')+'</div></div>';}).join('')+'</section>';}).join('');}
+
+// Two-step curriculum selector: education type, then grade.
+$('selectionCard').addEventListener('click',e=>{
+ const school=e.target.closest('[data-school]');
+ const grade=e.target.closest('[data-grade]');
+ if(school){$('schoolType').value=school.dataset.school;$('chosenSchool').textContent='اختيارك: '+(school.dataset.school==='government'?'حكومي / عام':'لغات');$('schoolStep').classList.add('hidden');$('gradeStep').classList.remove('hidden');$('selectionCard').querySelectorAll('[data-school]').forEach(b=>b.classList.toggle('selected',b===school));return;}
+ if(grade){$('grade').value=grade.dataset.grade;$('selectionSummary').textContent='النظام: '+($('schoolType').value==='government'?'حكومي / عام':'لغات')+' · السنة: '+(grade.dataset.grade==='first'?'أولى ثانوي':'تانية ثانوي');$('selectionCard').classList.add('hidden');$('loginCard').classList.remove('hidden');}
+});
+$('changeSchool').addEventListener('click',()=>{$('grade').value='';$('schoolType').value='';$('gradeStep').classList.add('hidden');$('schoolStep').classList.remove('hidden');$('selectionCard').querySelectorAll('[data-school]').forEach(b=>b.classList.remove('selected'));});
+\n$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn');btn.disabled=true;btn.textContent='جاري الاتصال...';$('message').textContent='جاري التحقق من بيانات الدخول والاتصال ببوابة QUREO...';try{const d=await api('/api/qureo/connect',{method:'POST',body:JSON.stringify({student_id:$('studentId').value.trim(),password:$('password').value,grade:$('grade').value,school_type:$('schoolType').value})});$('password').value='';render(d.user);$('message').textContent='تم الاتصال بنجاح.';}catch(err){$('message').textContent=err.message;}finally{btn.disabled=false;btn.textContent='تسجيل الدخول وجلب الفصول';}});
 $('courses').addEventListener('click',async e=>{
   const btn=e.target.closest('[data-chapter]');
   if(!btn)return;
@@ -155,7 +168,7 @@ $('courses').addEventListener('click',async e=>{
   }catch(err){alert(err.message);btn.disabled=false;btn.textContent='حل الفصل';}
 });
 
-$('disconnectBtn').onclick=async()=>{try{await api('/api/qureo/disconnect',{method:'POST',body:'{}'});}catch{}$('account').classList.add('hidden');$('loginCard').classList.remove('hidden');document.querySelector('.side-stack').classList.remove('hidden');$('courses').innerHTML='';$('message').textContent='تم تسجيل الخروج.';};
+$('disconnectBtn').onclick=async()=>{try{await api('/api/qureo/disconnect',{method:'POST',body:'{}'});}catch{}$('account').classList.add('hidden');$('selectionCard').classList.remove('hidden');$('loginCard').classList.add('hidden');$('schoolStep').classList.remove('hidden');$('gradeStep').classList.add('hidden');$('grade').value='';$('schoolType').value='';$('selectionSummary').textContent='';document.querySelector('.side-stack').classList.remove('hidden');$('courses').innerHTML='';$('message').textContent='تم تسجيل الخروج.';};
 document.querySelector('.theme-toggle').addEventListener('click',()=>{const root=document.documentElement;const next=root.dataset.theme==='light'?'dark':'light';if(next==='dark')root.removeAttribute('data-theme');else root.dataset.theme=next;try{localStorage.setItem('q-theme',next==='dark'?'':'light');}catch{}});
 (async()=>{try{const d=await api('/api/qureo/me');if(d.success)render(d.user);}catch{}try{const h=await api('/api/health');$('message').textContent='بنك الإجابات: '+h.answer_bank_chapters+' مجموعة فصل محمّلة.';}catch{}})();
 </script>
