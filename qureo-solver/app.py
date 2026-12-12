@@ -319,11 +319,15 @@ def fetch_account(session, student_id, password):
 def solve_chapter(session_item, chapter_id):
     session = session_item["http"]
     chapter = None
+    section_id = None
     for course in session_item["account"].get("courses", []):
         for item in course.get("chapters", []):
             if str(item.get("id")) == str(chapter_id):
                 chapter = item
+                section_id = course.get("section_id")
                 break
+        if chapter:
+            break
     if not chapter:
         raise ValueError("الفصل غير موجود ضمن حساب QUREO الحالي.")
     questions = q_get(session, "/chapters/%s/test" % chapter_id) or []
@@ -381,14 +385,29 @@ def solve_chapter(session_item, chapter_id):
     if isinstance(result.get("result"), dict):
         result = result["result"]
     correct = result.get("correct_count")
+
+    # Confirm completion using QUREO progress, not just successful answer submission.
+    confirmed = False
+    if section_id:
+        progress_rows = q_get(session, "/students/sections/%s/chapters" % section_id) or []
+        if isinstance(progress_rows, dict):
+            progress_rows = progress_rows.get("chapters") or []
+        confirmed = any(
+            isinstance(row, dict)
+            and str(row.get("chapter_id")) == str(chapter_id)
+            and bool(row.get("completed_at"))
+            for row in progress_rows
+        )
+
     return {
-        "success": True,
+        "success": confirmed,
         "chapter_id": chapter_id,
         "total_questions": len(questions),
         "submitted_questions": len(prepared),
         "correct_count": correct,
         "test_type": test_type,
-        "message": "تم إرسال الإجابات المطابقة لبنك الحلول."
+        "confirmed_completed": confirmed,
+        "message": "أكدت QUREO اكتمال الفصل." if confirmed else "تم إرسال الإجابات، لكن QUREO لم يؤكد اكتمال الفصل بعد."
     }
 
 
@@ -460,6 +479,27 @@ def me():
     if not item:
         return jsonify({"success": False, "error": "سجّل الدخول أولًا."}), 401
     return jsonify({"success": True, "user": item["account"]})
+
+
+@app.post("/api/qureo/refresh")
+def refresh():
+    item = get_session()
+    if not item:
+        return jsonify({"success": False, "error": "انتهت الجلسة. سجّل الدخول مرة أخرى."}), 401
+    account = item["account"]
+    refreshed = []
+    for course in account.get("courses", []):
+        try:
+            updated = get_course_data(item["http"], {
+                "content_id": course.get("content_id"),
+                "name": course.get("name")
+            })
+            if updated:
+                refreshed.append(updated)
+        except Exception:
+            continue
+    account["courses"] = refreshed
+    return jsonify({"success": True, "user": account})
 
 
 @app.post("/api/qureo/disconnect")
