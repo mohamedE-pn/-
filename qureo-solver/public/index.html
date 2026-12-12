@@ -164,9 +164,16 @@ $('courses').addEventListener('click',async e=>{
   btn.disabled=true;btn.textContent='جاري الحل';
   try{
     const d=await api('/api/qureo/solve',{method:'POST',body:JSON.stringify({chapter_id:btn.dataset.chapter})});
-    alert((d.message||'انتهى الطلب')+'\nالأسئلة: '+(d.submitted_questions??d.matched_questions)+' / '+d.total_questions+'\nالصحيح: '+(d.correct_count??'لم يصل بعد'));
-    btn.textContent=d.success?'تم الإرسال':'تعذر الحل';
-    btn.disabled=Boolean(d.success);
+    let message=(d.message||'انتهى الطلب')+'\\nالأسئلة: '+(d.submitted_questions??d.matched_questions)+' / '+d.total_questions+'\\nالصحيح: '+(d.correct_count??'لم يصل بعد');
+    if(d.success){
+      const refreshed=await api('/api/qureo/refresh',{method:'POST',body:'{}'});
+      render(refreshed.user);
+      message+='\\nتم تحديث حالة الفصول من QUREO.';
+    }else{
+      btn.textContent='لم يتم التأكيد';
+      btn.disabled=false;
+    }
+    alert(message);
   }catch(err){alert(err.message);btn.disabled=false;btn.textContent='حل الفصل';}
 });
 
