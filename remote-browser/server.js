@@ -10,7 +10,7 @@ const PROFILE = process.env.PROFILE_DIR || '/config/chromium-profile';
 
 let context;
 let activeId = null;
-let screencast = null;
+let screenshotTimer = null;
 let nextId = 1;
 let keyIndex = 0;
 const tabs = new Map();
@@ -60,23 +60,25 @@ async function sendTabs() {
 async function activate(id) {
   const page = tabs.get(Number(id));
   if (!page || page.isClosed()) return;
-  if (screencast) {
-    try { await screencast.send('Page.stopScreencast'); await screencast.detach(); } catch {}
-    screencast = null;
-  }
+  if (screenshotTimer) { clearInterval(screenshotTimer); screenshotTimer = null; }
   activeId = Number(id);
   try {
     await page.bringToFront();
-    const session = await context.newCDPSession(page);
-    screencast = session;
-    session.on('Page.screencastFrame', frame => {
-      if (session !== screencast) return;
-      broadcast(Buffer.from(frame.data, 'base64'));
-      session.send('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch(() => {});
-    });
-    await session.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: 1280, maxHeight: 800 });
+    // Use Playwright screenshots instead of CDP screencast: this is more reliable
+    // in headless Chromium containers and sends actual rendered frames to mobile clients.
+    const capture = async () => {
+      if (tabs.get(activeId) !== page || page.isClosed()) return;
+      try {
+        const frame = await page.screenshot({ type: 'jpeg', quality: 65, timeout: 10000 });
+        broadcast(frame);
+      } catch (error) {
+        console.error('Screenshot capture error:', error.message);
+      }
+    };
+    await capture();
+    screenshotTimer = setInterval(capture, 500);
   } catch (error) {
-    console.error('Screencast error:', error.message);
+    console.error('Screenshot startup error:', error.message);
   }
   await sendTabs();
 }
@@ -90,7 +92,7 @@ function addTab(page) {
     if (activeId === id) {
       activeId = tabs.size ? [...tabs.keys()].at(-1) : null;
       if (activeId !== null) await activate(activeId);
-      else { if (screencast) { try { await screencast.detach(); } catch {} screencast = null; } await sendTabs(); }
+      else { if (screenshotTimer) { clearInterval(screenshotTimer); screenshotTimer = null; } await sendTabs(); }
     } else await sendTabs();
   });
   page.on('framenavigated', frame => { if (frame === page.mainFrame()) sendTabs(); });
